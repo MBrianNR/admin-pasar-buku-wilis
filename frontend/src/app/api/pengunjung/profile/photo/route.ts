@@ -40,8 +40,8 @@ export async function POST(request: NextRequest) {
   if (!(file instanceof File)) return errorResponse('File foto profil tidak ditemukan.', 400);
 
   try {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      return errorResponse('Foto harus berformat JPG, PNG, atau WEBP.', 400);
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      return errorResponse('Foto profil hanya menerima format JPG, JPEG, atau PNG.', 400);
     }
     const { validExt } = validateFileMetadata(file.type, file.name, file.size);
     const fileKey = generateSafeStorageKey(String(user.id), validExt).replace(`uploads/${user.id}/`, `uploads/profil/${user.id}/`);
