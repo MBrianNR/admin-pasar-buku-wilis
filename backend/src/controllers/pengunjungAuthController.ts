@@ -41,9 +41,45 @@ export const masukPengunjung = async (req: Request, res: Response): Promise<void
         res.status(200).json({
             success: true,
             message: 'Berhasil masuk.',
-            data: { token: buatToken(user.id), user: { id: user.id, nama: user.nama, email: user.email } }
+            data: {
+                token: buatToken(user.id),
+                user: { id: user.id, nama: user.nama, email: user.email, foto_profil_url: user.foto_profil_url }
+            }
         });
     } catch (error) {
         serverError(res, error, 'Login gagal. Silakan coba lagi.');
+    }
+};
+
+export const profilPengunjung = async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const user = await PengunjungModel.findById(Number(res.locals.pengunjungId));
+        if (!user) {
+            res.status(404).json({ success: false, message: 'Akun pengunjung tidak ditemukan.' });
+            return;
+        }
+        res.json({ success: true, data: { user } });
+    } catch (error) {
+        serverError(res, error, 'Profil gagal dimuat.');
+    }
+};
+
+export const simpanFotoProfilPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const { foto_profil_url: url, foto_profil_file_key: fileKey } = req.body as {
+        foto_profil_url?: unknown;
+        foto_profil_file_key?: unknown;
+    };
+    const id = Number(res.locals.pengunjungId);
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url) || url.length > 2048 ||
+        typeof fileKey !== 'string' || fileKey.length > 500 ||
+        !fileKey.startsWith(`uploads/profil/${id}/`) || fileKey.split('/').includes('..')) {
+        res.status(400).json({ success: false, message: 'Data foto profil tidak valid.' });
+        return;
+    }
+    try {
+        await PengunjungModel.updateProfilePhoto(id, url, fileKey);
+        res.json({ success: true, message: 'Foto profil berhasil disimpan.', data: { foto_profil_url: url, foto_profil_file_key: fileKey } });
+    } catch (error) {
+        serverError(res, error, 'Foto profil gagal disimpan.');
     }
 };
