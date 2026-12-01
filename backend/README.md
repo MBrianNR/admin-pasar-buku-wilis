@@ -25,6 +25,21 @@ Mengimpor ulang akan **menghapus** data lama di database itu.
 
 Akun admin awal: `adminwilis` / `Admin12345` (segera ganti kalau dipakai di luar tugas).
 
+### Akun pengunjung aplikasi mobile
+
+Jalankan migrasi `database/migrations/001_create_pengunjung.sql` sekali pada database yang dipakai backend
+(di Railway, buka query console MySQL lalu jalankan isi file tersebut). Migrasi ini hanya menambah tabel
+`pengguna` dan tidak mengubah tabel `admin`.
+
+- `POST /api/pengunjung/register` — body: `nama`, `email`, `password`; membuat akun pengunjung dan mengembalikan token sesi.
+- `POST /api/pengunjung/login` — body: `email`, `password`; mengembalikan token sesi untuk akun pengunjung.
+
+Endpoint ini terpisah dari `/api/auth/*`, yang khusus untuk akun Admin Portal.
+Backend menerima konfigurasi database dengan `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
+atau nama variabel MySQL Railway (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`).
+Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
+`flutter run --dart-define=API_URL=https://<domain-backend-railway>`.
+
 ## 3. Jalankan server
 
 ```bash

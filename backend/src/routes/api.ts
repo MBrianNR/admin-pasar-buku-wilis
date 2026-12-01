@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './authRoutes.js';
+import pengunjungAuthRoutes from './pengunjungAuthRoutes.js';
 import bukuRoutes from './bukuRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
 import denahRoutes from './denahRoutes.js';
@@ -11,6 +12,7 @@ import pengaturanRoutes from './pengaturanRoutes.js';
 const router = Router();
 
 router.use('/auth', authRoutes);
+router.use('/pengunjung', pengunjungAuthRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/kios', kiosRoutes);
 router.use('/buku', bukuRoutes);

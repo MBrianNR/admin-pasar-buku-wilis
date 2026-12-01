@@ -26,6 +26,7 @@ DROP TABLE IF EXISTS forum_post;
 DROP TABLE IF EXISTS kios;
 DROP TABLE IF EXISTS spesialisasi;
 DROP TABLE IF EXISTS pengaturan;
+DROP TABLE IF EXISTS pengguna;
 DROP TABLE IF EXISTS admin;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -44,6 +45,19 @@ CREATE TABLE admin (
     PRIMARY KEY (id),
     UNIQUE KEY uq_admin_username (username),
     UNIQUE KEY uq_admin_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+--  pengguna : akun pengunjung aplikasi mobile (terpisah dari admin)
+-- ---------------------------------------------------------------------
+CREATE TABLE pengguna (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    nama          VARCHAR(100) NOT NULL,
+    email         VARCHAR(150) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_pengguna_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

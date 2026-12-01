@@ -12,7 +12,11 @@ export const verifyToken = (req: Request, res: Response, next: NextFunction): vo
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: number };
+        const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: number; tipe?: string };
+        if (decoded.tipe !== 'admin') {
+            res.status(403).json({ success: false, message: 'Token tidak memiliki akses administrator.' });
+            return;
+        }
         res.locals.userId = decoded.id;
         next();
     } catch (error) {
