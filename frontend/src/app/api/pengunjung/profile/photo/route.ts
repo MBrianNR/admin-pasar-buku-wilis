@@ -40,12 +40,15 @@ export async function POST(request: NextRequest) {
   if (!(file instanceof File)) return errorResponse('File foto profil tidak ditemukan.', 400);
 
   try {
-    if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      return errorResponse('Foto profil hanya menerima format JPG, JPEG, atau PNG.', 400);
-    }
-    const { validExt } = validateFileMetadata(file.type, file.name, file.size);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e &&
+      bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+    const contentType = isJpeg ? 'image/jpeg' : isPng ? 'image/png' : null;
+    if (!contentType) return errorResponse('Isi file bukan JPG/JPEG atau PNG yang valid.', 400);
+    const { validExt } = validateFileMetadata(contentType, file.name, file.size);
     const fileKey = generateSafeStorageKey(String(user.id), validExt).replace(`uploads/${user.id}/`, `uploads/profil/${user.id}/`);
-    const blob = await put(fileKey, file, { access: 'public', contentType: file.type, addRandomSuffix: false });
+    const blob = await put(fileKey, new Blob([bytes], { type: contentType }), { access: 'public', contentType, addRandomSuffix: false });
 
     const saveResponse = await fetch(`${API_URL}/api/pengunjung/profile/photo`, {
       method: 'PUT',
