@@ -274,7 +274,10 @@ export default function AppProvider({ children }: AppProviderProps) {
         });
       }
       const oldGalleryKeys = previous?.foto_tambahan_file_keys || [];
-      const newGalleryKeys = new Set(saved.foto_tambahan_file_keys || []);
+      const newGalleryKeys = new Set([
+        saved.cover_file_key,
+        ...(saved.foto_tambahan_file_keys || [])
+      ]);
       for (const key of oldGalleryKeys) {
         if (key && !newGalleryKeys.has(key)) {
           void deleteBlob(key).catch(error => {

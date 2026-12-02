@@ -5,7 +5,7 @@ import { useApp } from '@/hooks/useApp';
 import { SPECIALIZATIONS } from '@/lib/data';
 import { validateBukuInput } from '@/validators/bukuValidator';
 import { ModalShell, CloseButton } from '@/components/common/modals/InfoModal';
-import CloudFileUpload from '@/components/common/CloudFileUpload';
+import CloudImageGalleryUpload from '@/components/common/CloudImageGalleryUpload';
 import { BukuItem } from '@/types';
 
 interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -194,37 +194,19 @@ export function BukuFormModal({ buku, onClose }: BukuFormModalProps) {
         </div>
 
         <div style={{ gridColumn: '1 / -1' }}>
-          <label className="lbl fl">Foto Sampul & Fisik Buku (maks. 5 foto)</label>
-          <p style={{ margin: '0 0 10px', color: 'var(--muted)', fontSize: 12 }}>Foto pertama menjadi sampul katalog. Unggah sampul depan, punggung, kondisi fisik, atau ISBN.</p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
-            {[0, 1, 2, 3, 4].map(index => {
-              const isCover = index === 0;
-              const urls = f.foto_tambahan_urls;
-              const keys = f.foto_tambahan_file_keys;
-              return <CloudFileUpload
-                key={index}
-                label={isCover ? 'Sampul utama' : `Foto tambahan ${index + 1}`}
-                accept="image/png, image/jpeg, image/jpg, image/webp"
-                maxSizeMB={5}
-                entityType="buku_cover"
-                value={isCover ? (f.cover || null) : (urls[index - 1] || null)}
-                fileKey={isCover ? (f.cover_file_key || null) : (keys[index - 1] || null)}
-                onChange={(fileKey, publicUrl) => {
-                  if (isCover) {
-                    set('cover_file_key', fileKey || '');
-                    set('cover', publicUrl || '');
-                    return;
-                  }
-                  const nextUrls = [...urls]; const nextKeys = [...keys];
-                  if (publicUrl) { nextUrls[index - 1] = publicUrl; nextKeys[index - 1] = fileKey || ''; }
-                  else { nextUrls.splice(index - 1, 1); nextKeys.splice(index - 1, 1); }
-                  set('foto_tambahan_urls', nextUrls.filter(Boolean));
-                  set('foto_tambahan_file_keys', nextKeys.filter(Boolean));
-                }}
-                helperText={isCover ? 'Sampul buku, JPG/PNG/WEBP, maksimal 5 MB' : 'Opsional, maksimal 5 MB'}
-              />;
-            })}
-          </div>
+          <CloudImageGalleryUpload
+            label="Foto Sampul & Fisik Buku"
+            urls={[...(f.cover ? [f.cover] : []), ...f.foto_tambahan_urls]}
+            fileKeys={[...(f.cover ? [f.cover_file_key] : []), ...f.foto_tambahan_file_keys]}
+            maxFiles={5}
+            maxSizeMB={5}
+            onChange={(urls, fileKeys) => {
+              set('cover', urls[0] || '');
+              set('cover_file_key', fileKeys[0] || '');
+              set('foto_tambahan_urls', urls.slice(1));
+              set('foto_tambahan_file_keys', fileKeys.slice(1));
+            }}
+          />
         </div>
         <div style={{ gridColumn: '1 / -1' }}>
           <label className="lbl fl" htmlFor="buku-deskripsi">Deskripsi Buku</label>
