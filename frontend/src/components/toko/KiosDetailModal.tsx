@@ -41,7 +41,19 @@ export function KiosDetailModal({ id, onClose }: KiosDetailModalProps) {
       </>}
       {k.dokumen_identitas_url && <>
         <p className="lbl" style={{ marginTop: 8 }}>Foto KTP / Kartu NIB</p>
-        <a href={k.dokumen_identitas_url} target="_blank" rel="noreferrer">Lihat dokumen pengajuan</a>
+        <a href={k.dokumen_identitas_url} target="_blank" rel="noreferrer" style={{ display: 'block', marginTop: 6 }}>
+          <img
+            src={k.dokumen_identitas_url}
+            alt={`Dokumen identitas pengajuan ${k.n}`}
+            loading="lazy"
+            style={{ display: 'block', width: '100%', maxHeight: 320, objectFit: 'contain', objectPosition: 'left center', borderRadius: 10, background: '#f1f5f9', border: '1px solid #dbeafe' }}
+          />
+          <span style={{ display: 'inline-block', marginTop: 6 }}>Buka foto ukuran penuh</span>
+        </a>
+      </>}
+      {!k.dokumen_identitas_url && k.pengguna_id && <>
+        <p className="lbl" style={{ marginTop: 8 }}>Foto KTP / Kartu NIB</p>
+        <p>Dokumen belum tersedia.</p>
       </>}
       <p className="lbl" style={{ marginTop: 8 }}>
         Spesialisasi
