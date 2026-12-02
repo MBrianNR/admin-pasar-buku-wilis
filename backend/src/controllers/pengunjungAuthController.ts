@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { PengunjungModel } from '../models/pengunjungModel.js';
+import { KiosModel } from '../models/kiosModel.js';
+import type { KiosInput } from '../models/kiosModel.js';
 import { isDuplicateError, serverError } from '../utils/helpers.js';
 
 const buatToken = (id: number): string => jwt.sign(
@@ -61,6 +63,47 @@ export const profilPengunjung = async (_req: Request, res: Response): Promise<vo
         res.json({ success: true, data: { user } });
     } catch (error) {
         serverError(res, error, 'Profil gagal dimuat.');
+    }
+};
+
+export const tokoPengunjung = async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const kios = await KiosModel.findByPenggunaId(Number(res.locals.pengunjungId));
+        res.status(200).json({ success: true, data: { kios } });
+    } catch (error) {
+        serverError(res, error, 'Status toko gagal dimuat.');
+    }
+};
+
+export const ajukanTokoPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const userId = Number(res.locals.pengunjungId);
+    const body = req.body as Omit<KiosInput, 'email' | 'status'>;
+    try {
+        const user = await PengunjungModel.findById(userId);
+        if (!user) {
+            res.status(404).json({ success: false, message: 'Akun pengunjung tidak ditemukan.' });
+            return;
+        }
+        if (await KiosModel.findByPenggunaId(userId)) {
+            res.status(409).json({ success: false, message: 'Akun ini sudah memiliki pengajuan atau toko.' });
+            return;
+        }
+        await KiosModel.submitApplication({ ...body, email: user.email, status: 'pending' }, userId);
+        res.status(201).json({
+            success: true,
+            message: 'Pengajuan toko berhasil dikirim dan menunggu validasi admin.',
+            data: { kios: await KiosModel.findByPenggunaId(userId) }
+        });
+    } catch (error) {
+        if (isDuplicateError(error)) {
+            res.status(409).json({ success: false, message: 'Nomor kios tersebut sudah terdaftar. Pilih nomor kios lain.' });
+            return;
+        }
+        if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'DUPLICATE_USER_STORE') {
+            res.status(409).json({ success: false, message: 'Akun ini sudah memiliki pengajuan atau toko.' });
+            return;
+        }
+        serverError(res, error, 'Pengajuan toko gagal dikirim.');
     }
 };
 

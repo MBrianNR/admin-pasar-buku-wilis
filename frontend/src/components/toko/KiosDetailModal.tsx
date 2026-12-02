@@ -27,6 +27,22 @@ export function KiosDetailModal({ id, onClose }: KiosDetailModalProps) {
         WhatsApp
       </p>
       <p className="mono">{k.wa}</p>
+      {k.email_pemohon && <>
+        <p className="lbl" style={{ marginTop: 8 }}>Email Akun Pengaju</p>
+        <p>{k.email_pemohon}</p>
+      </>}
+      {k.tahun_berdiri != null && <>
+        <p className="lbl" style={{ marginTop: 8 }}>Tahun Berdiri</p>
+        <p>{k.tahun_berdiri}</p>
+      </>}
+      {k.jam_operasional && <>
+        <p className="lbl" style={{ marginTop: 8 }}>Rencana Jam Operasional</p>
+        <p>{k.jam_operasional}</p>
+      </>}
+      {k.dokumen_identitas_url && <>
+        <p className="lbl" style={{ marginTop: 8 }}>Foto KTP / Kartu NIB</p>
+        <a href={k.dokumen_identitas_url} target="_blank" rel="noreferrer">Lihat dokumen pengajuan</a>
+      </>}
       <p className="lbl" style={{ marginTop: 8 }}>
         Spesialisasi
       </p>

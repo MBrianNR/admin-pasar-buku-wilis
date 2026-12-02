@@ -14,6 +14,12 @@ export interface Kios {
     status: StatusKios;
     jumlah_judul: number;
     tanggal_daftar: string;
+    pengguna_id: number | null;
+    tahun_berdiri: number | null;
+    jam_operasional: string | null;
+    dokumen_identitas_url: string | null;
+    dokumen_identitas_file_key: string | null;
+    email_pemohon: string | null;
 }
 
 // Data yang dikirim dari form (sudah dibersihkan validator)
@@ -25,6 +31,11 @@ export interface KiosInput {
     email: string;
     spesialisasi: string[];
     status: StatusKios;
+    pengguna_id?: number | null;
+    tahun_berdiri?: number | null;
+    jam_operasional?: string | null;
+    dokumen_identitas_url?: string | null;
+    dokumen_identitas_file_key?: string | null;
 }
 
 export interface KiosFilter {
@@ -43,10 +54,18 @@ interface KiosRow extends RowDataPacket {
     jumlah_judul: number;
     tanggal_daftar: string;
     spesialisasi: string | null; // gabungan nama spesialisasi dipisah "|"
+    pengguna_id: number | null;
+    tahun_berdiri: number | null;
+    jam_operasional: string | null;
+    dokumen_identitas_url: string | null;
+    dokumen_identitas_file_key: string | null;
+    email_pemohon: string | null;
 }
 
 const SELECT_KIOS = `
     SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.jumlah_judul, k.tanggal_daftar,
+           k.pengguna_id, k.tahun_berdiri, k.jam_operasional, k.dokumen_identitas_url, k.dokumen_identitas_file_key,
+           (SELECT p.email FROM pengguna p WHERE p.id = k.pengguna_id LIMIT 1) AS email_pemohon,
            GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
     FROM kios k
     LEFT JOIN kios_spesialisasi ks ON ks.kios_id = k.id
@@ -61,7 +80,13 @@ const toKios = (r: KiosRow): Kios => ({
     spesialisasi: r.spesialisasi ? r.spesialisasi.split('|') : [],
     status: r.status,
     jumlah_judul: Number(r.jumlah_judul),
-    tanggal_daftar: r.tanggal_daftar
+    tanggal_daftar: r.tanggal_daftar,
+    pengguna_id: r.pengguna_id == null ? null : Number(r.pengguna_id),
+    tahun_berdiri: r.tahun_berdiri == null ? null : Number(r.tahun_berdiri),
+    jam_operasional: r.jam_operasional || null,
+    dokumen_identitas_url: r.dokumen_identitas_url || null,
+    dokumen_identitas_file_key: r.dokumen_identitas_file_key || null,
+    email_pemohon: r.email_pemohon || null
 });
 
 const buildWhere = (f: KiosFilter): { sql: string; params: string[] } => {
@@ -137,6 +162,28 @@ export const KiosModel = {
     async findById(id: string): Promise<Kios | null> {
         const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.id = ? GROUP BY k.id`, [id]);
         return rows[0] ? toKios(rows[0]) : null;
+    },
+
+    async findByPenggunaId(userId: number): Promise<Kios | null> {
+        const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.pengguna_id = ? GROUP BY k.id LIMIT 1`, [userId]);
+        return rows[0] ? toKios(rows[0]) : null;
+    },
+
+    async submitApplication(data: KiosInput, userId: number): Promise<void> {
+        await withTransaction(async conn => {
+            const [existing] = await conn.query<RowDataPacket[]>('SELECT id FROM kios WHERE pengguna_id = ? LIMIT 1', [userId]);
+            if (existing.length) throw Object.assign(new Error('Akun ini sudah mengirim pengajuan toko.'), { code: 'DUPLICATE_USER_STORE' });
+            const [occupied] = await conn.query<RowDataPacket[]>('SELECT id FROM kios WHERE id = ? LIMIT 1', [data.id]);
+            if (occupied.length) throw Object.assign(new Error(`Nomor kios ${data.id} sudah terdaftar. Pilih nomor kios lain.`), { code: 'ER_DUP_ENTRY' });
+            await conn.query(
+                `INSERT INTO kios (id, nama, pemilik, whatsapp, email, pengguna_id, status, jumlah_judul, tanggal_daftar,
+                 tahun_berdiri, jam_operasional, dokumen_identitas_url, dokumen_identitas_file_key)
+                 VALUES (?, ?, ?, ?, ?, ?, 'pending', 0, CURDATE(), ?, ?, ?, ?)`,
+                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, userId, data.tahun_berdiri ?? null,
+                    data.jam_operasional ?? null, data.dokumen_identitas_url ?? null, data.dokumen_identitas_file_key ?? null]
+            );
+            await setSpecializations(conn, data.id, data.spesialisasi);
+        });
     },
 
     async findByIds(ids: string[]): Promise<Kios[]> {

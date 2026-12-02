@@ -17,6 +17,12 @@ export interface KiosItem {
   k: number;
   t: string;
   foto?: string;
+  pengguna_id?: number | null;
+  email_pemohon?: string | null;
+  tahun_berdiri?: number | null;
+  jam_operasional?: string | null;
+  dokumen_identitas_url?: string | null;
+  dokumen_identitas_file_key?: string | null;
 }
 
 export const KIOS_STATUSES = {

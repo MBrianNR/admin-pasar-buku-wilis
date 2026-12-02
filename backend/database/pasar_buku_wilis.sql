@@ -78,13 +78,21 @@ CREATE TABLE kios (
     nama           VARCHAR(100) NOT NULL,
     pemilik        VARCHAR(100) NOT NULL DEFAULT '',
     whatsapp       VARCHAR(20)  NOT NULL DEFAULT '',
-    email          VARCHAR(100) NOT NULL DEFAULT '',
+    email          VARCHAR(150) NOT NULL DEFAULT '',
+    pengguna_id    INT UNSIGNED NULL,
     status         ENUM('buka', 'pending', 'tutup') NOT NULL DEFAULT 'buka',
     jumlah_judul   INT UNSIGNED NOT NULL DEFAULT 0,          -- jumlah judul yang dimiliki kios (angka dari pedagang)
+    tahun_berdiri  SMALLINT UNSIGNED NULL,
+    jam_operasional VARCHAR(120) NULL,
+    dokumen_identitas_url VARCHAR(2048) NULL,
+    dokumen_identitas_file_key VARCHAR(500) NULL,
     tanggal_daftar DATE         NOT NULL,
     created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY uq_kios_pengguna (pengguna_id),
+    CONSTRAINT fk_kios_pengguna FOREIGN KEY (pengguna_id) REFERENCES pengguna (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
     KEY idx_kios_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

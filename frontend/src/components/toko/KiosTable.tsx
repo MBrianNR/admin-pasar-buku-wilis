@@ -37,6 +37,7 @@ export default function KiosTable({ items, per }: KiosTableProps) {
             <span className="av">{initials(k.n)}</span>
             <b>{k.n}</b>
             <small>Terdaftar: {k.t}</small>
+            {k.pengguna_id && <small>Pengajuan dari aplikasi</small>}
           </td>
           <td>
             <span className="tag b">Blok {k.id}</span>

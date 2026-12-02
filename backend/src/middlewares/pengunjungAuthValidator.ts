@@ -1,4 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
+import { SPECIALIZATIONS } from '../utils/constants.js';
+import { normalizeKiosId } from '../utils/helpers.js';
 
 const gagal = (res: Response, message: string): void => {
     res.status(400).json({ success: false, message });
@@ -49,5 +51,60 @@ export const validatePengunjungLogin = (req: Request, res: Response, next: NextF
     }
 
     req.body = { email: email.trim().toLowerCase(), password };
+    next();
+};
+
+export const validatePengajuanToko = (req: Request, res: Response, next: NextFunction): void => {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+        ? req.body as Record<string, unknown>
+        : {};
+    const nama = body.nama;
+    const pemilik = body.pemilik;
+    const whatsapp = body.whatsapp;
+    const kiosId = normalizeKiosId(body.kios_id);
+    const tahun = body.tahun_berdiri == null || body.tahun_berdiri === '' ? null : Number(body.tahun_berdiri);
+    const jam = body.jam_operasional;
+    const spesialisasi = body.spesialisasi;
+    const dokumenUrl = body.dokumen_identitas_url;
+    const fileKey = body.dokumen_identitas_file_key;
+    const userId = String(res.locals.pengunjungId || '');
+
+    if (typeof nama !== 'string' || !nama.trim() || nama.trim().length > 100) {
+        gagal(res, 'Nama kios wajib diisi, maksimal 100 karakter.'); return;
+    }
+    if (typeof pemilik !== 'string' || !pemilik.trim() || pemilik.trim().length > 100) {
+        gagal(res, 'Nama pemilik wajib diisi, maksimal 100 karakter.'); return;
+    }
+    if (typeof whatsapp !== 'string' || whatsapp.replace(/\D/g, '').length < 9 || whatsapp.length > 20) {
+        gagal(res, 'Nomor WhatsApp aktif tidak valid.'); return;
+    }
+    if (!kiosId) { gagal(res, 'Nomor kios tidak valid, contoh: A-15.'); return; }
+    if (tahun !== null && (!Number.isInteger(tahun) || tahun < 1800 || tahun > new Date().getFullYear())) {
+        gagal(res, 'Tahun berdiri tidak valid.'); return;
+    }
+    if (typeof jam !== 'string' || !jam.trim() || jam.trim().length > 120) {
+        gagal(res, 'Rencana jam operasional wajib diisi, maksimal 120 karakter.'); return;
+    }
+    const known: readonly string[] = SPECIALIZATIONS;
+    if (!Array.isArray(spesialisasi) || spesialisasi.length < 1 || spesialisasi.some(s => typeof s !== 'string' || !known.includes(s))) {
+        gagal(res, 'Pilih minimal satu spesialisasi kios yang tersedia.'); return;
+    }
+    if (body.menyetujui !== true) { gagal(res, 'Pernyataan data harus disetujui.'); return; }
+    if (typeof dokumenUrl !== 'string' || !/^https:\/\//i.test(dokumenUrl) || dokumenUrl.length > 2048 ||
+        typeof fileKey !== 'string' || fileKey.length > 500 || !fileKey.startsWith(`uploads/toko/${userId}/`) || fileKey.split('/').includes('..')) {
+        gagal(res, 'Unggah foto KTP atau Kartu NIB yang valid terlebih dahulu.'); return;
+    }
+
+    req.body = {
+        id: kiosId,
+        nama: nama.trim(),
+        pemilik: pemilik.trim(),
+        whatsapp: whatsapp.trim(),
+        tahun_berdiri: tahun,
+        jam_operasional: jam.trim(),
+        spesialisasi: [...new Set(spesialisasi)],
+        dokumen_identitas_url: dokumenUrl,
+        dokumen_identitas_file_key: fileKey,
+    };
     next();
 };
