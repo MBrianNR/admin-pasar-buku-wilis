@@ -44,6 +44,15 @@ export interface KiosFilter {
     q?: string;
 }
 
+export interface KiosDenah {
+    id: string;
+    nama: string;
+    pemilik: string;
+    status: StatusKios;
+    jumlah_judul: number;
+    spesialisasi: string[];
+}
+
 interface KiosRow extends RowDataPacket {
     id: string;
     nama: string;
@@ -167,6 +176,28 @@ export const KiosModel = {
     async findByPenggunaId(userId: number): Promise<Kios | null> {
         const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.pengguna_id = ? GROUP BY k.id LIMIT 1`, [userId]);
         return rows[0] ? toKios(rows[0]) : null;
+    },
+
+    async findForDenah(): Promise<KiosDenah[]> {
+        const [rows] = await db.query<RowDataPacket[]>(
+            `SELECT k.id,
+                    CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
+                    CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
+                    k.status, k.jumlah_judul,
+                    GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
+             FROM kios k
+             LEFT JOIN kios_spesialisasi ks ON ks.kios_id = k.id
+             LEFT JOIN spesialisasi s ON s.id = ks.spesialisasi_id
+             GROUP BY k.id ORDER BY k.id`
+        );
+        return rows.map(row => ({
+            id: String(row.id),
+            nama: String(row.nama),
+            pemilik: String(row.pemilik),
+            status: row.status as StatusKios,
+            jumlah_judul: Number(row.jumlah_judul ?? 0),
+            spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
+        }));
     },
 
     async submitApplication(data: KiosInput, userId: number): Promise<void> {

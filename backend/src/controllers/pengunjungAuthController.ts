@@ -66,6 +66,16 @@ export const profilPengunjung = async (_req: Request, res: Response): Promise<vo
     }
 };
 
+export const denahPengunjung = async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const kios = await KiosModel.findForDenah();
+        res.set('Cache-Control', 'no-store');
+        res.status(200).json({ success: true, data: { kios } });
+    } catch (error) {
+        serverError(res, error, 'Data denah kios gagal dimuat.');
+    }
+};
+
 export const tokoPengunjung = async (_req: Request, res: Response): Promise<void> => {
     try {
         const kios = await KiosModel.findByPenggunaId(Number(res.locals.pengunjungId));
