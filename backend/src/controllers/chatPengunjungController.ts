@@ -20,15 +20,18 @@ export const daftarPercakapanChat = async (req: Request, res: Response): Promise
         const [rows] = await db.query<ChatRow[]>(
             `SELECT c.id, c.kios_id, c.pengunjung_id, c.diperbarui_pada,
                     k.nama AS nama_toko, k.pemilik, k.status AS status_kios,
-                    CASE WHEN c.pengunjung_id = ? THEN k.pemilik ELSE (SELECT u.nama FROM pengguna u WHERE u.id = c.pengunjung_id LIMIT 1) END AS nama_lawan,
+                    CASE WHEN c.pengunjung_id = ? THEN (SELECT u.nama FROM pengguna u WHERE u.id = k.pengguna_id LIMIT 1)
+                         ELSE (SELECT u.nama FROM pengguna u WHERE u.id = c.pengunjung_id LIMIT 1) END AS nama_lawan,
                     CASE WHEN c.pengunjung_id = ? THEN (SELECT u.foto_profil_url FROM pengguna u WHERE u.id = k.pengguna_id LIMIT 1)
                          ELSE (SELECT u.foto_profil_url FROM pengguna u WHERE u.id = c.pengunjung_id LIMIT 1) END AS foto_lawan,
+                    CASE WHEN c.pengunjung_id = ? THEN k.nama ELSE (SELECT ks.nama FROM kios ks WHERE ks.pengguna_id = c.pengunjung_id AND ks.status IN ('buka', 'tutup') LIMIT 1) END AS nama_toko_lawan,
+                    CASE WHEN c.pengunjung_id = ? THEN k.id ELSE (SELECT ks.id FROM kios ks WHERE ks.pengguna_id = c.pengunjung_id AND ks.status IN ('buka', 'tutup') LIMIT 1) END AS kios_lawan_id,
                     (SELECT p.isi FROM chat_pesan p WHERE p.percakapan_id = c.id ORDER BY p.id DESC LIMIT 1) AS pesan_terakhir,
                     (SELECT p.dibuat_pada FROM chat_pesan p WHERE p.percakapan_id = c.id ORDER BY p.id DESC LIMIT 1) AS waktu_pesan
              FROM chat_percakapan c JOIN kios k ON k.id = c.kios_id
              WHERE c.pengunjung_id = ? OR (k.pengguna_id = ? AND k.status IN ('buka', 'tutup'))
              ORDER BY COALESCE(waktu_pesan, c.diperbarui_pada) DESC`,
-            [userId, userId, userId, userId]
+            [userId, userId, userId, userId, userId, userId]
         );
         res.json({ success: true, data: { percakapan: rows } });
     } catch (error) { serverError(res, error, 'Percakapan tidak dapat dimuat.'); }
@@ -42,7 +45,7 @@ export const mulaiPercakapanChat = async (req: Request, res: Response): Promise<
     }
     try {
         const [stores] = await db.query<ChatRow[]>(
-            `SELECT k.id, k.nama, k.pemilik, k.status, k.pengguna_id, u.foto_profil_url
+            `SELECT k.id, k.nama, k.pemilik, k.status, k.pengguna_id, u.nama AS nama_akun, u.foto_profil_url
              FROM kios k LEFT JOIN pengguna u ON u.id = k.pengguna_id WHERE k.id = ? LIMIT 1`, [kiosId]
         );
         const store = stores[0];
@@ -59,7 +62,7 @@ export const mulaiPercakapanChat = async (req: Request, res: Response): Promise<
         const [rows] = await db.query<ChatRow[]>(
             'SELECT id FROM chat_percakapan WHERE pengunjung_id = ? AND kios_id = ? LIMIT 1', [userId, kiosId]
         );
-        res.status(200).json({ success: true, data: { percakapan_id: Number(rows[0].id), kios: { id: kiosId, nama: store.nama, pemilik: store.pemilik, foto_profil_url: store.foto_profil_url } } });
+        res.status(200).json({ success: true, data: { percakapan_id: Number(rows[0].id), kios: { id: kiosId, nama: store.nama, pemilik: store.nama_akun, foto_profil_url: store.foto_profil_url } } });
     } catch (error) { serverError(res, error, 'Percakapan tidak dapat dibuat.'); }
 };
 
@@ -75,7 +78,10 @@ export const daftarPesanChat = async (req: Request, res: Response): Promise<void
         }
         const [rows] = await db.query<ChatRow[]>(
             `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada, u.nama AS nama_pengirim,
-                    u.foto_profil_url, (p.pengirim_id = ?) AS dari_saya
+                    u.foto_profil_url,
+                    (SELECT k.nama FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS nama_toko_pengirim,
+                    (SELECT k.id FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS kios_pengirim_id,
+                    (p.pengirim_id = ?) AS dari_saya
              FROM chat_pesan p JOIN pengguna u ON u.id = p.pengirim_id
              WHERE p.percakapan_id = ? ORDER BY p.id ASC`, [userId, conversationId]
         );
@@ -98,7 +104,10 @@ export const kirimPesanChat = async (req: Request, res: Response): Promise<void>
         await db.query('UPDATE chat_percakapan SET diperbarui_pada = CURRENT_TIMESTAMP WHERE id = ?', [conversationId]);
         const [rows] = await db.query<ChatRow[]>(
             `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada, u.nama AS nama_pengirim,
-                    u.foto_profil_url, (p.pengirim_id = ?) AS dari_saya
+                    u.foto_profil_url,
+                    (SELECT k.nama FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS nama_toko_pengirim,
+                    (SELECT k.id FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS kios_pengirim_id,
+                    (p.pengirim_id = ?) AS dari_saya
              FROM chat_pesan p JOIN pengguna u ON u.id = p.pengirim_id WHERE p.id = ?`, [userId, inserted.insertId]
         );
         res.status(201).json({ success: true, data: { pesan: rows[0] } });
