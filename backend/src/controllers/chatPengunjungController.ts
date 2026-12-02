@@ -77,7 +77,9 @@ export const daftarPesanChat = async (req: Request, res: Response): Promise<void
             res.status(403).json({ success: false, message: 'Anda tidak memiliki akses ke percakapan ini.' }); return;
         }
         const [rows] = await db.query<ChatRow[]>(
-            `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada, u.nama AS nama_pengirim,
+            `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada,
+                    CAST(UNIX_TIMESTAMP(p.dibuat_pada) * 1000 AS UNSIGNED) AS dibuat_pada_epoch_ms,
+                    u.nama AS nama_pengirim,
                     u.foto_profil_url,
                     (SELECT k.nama FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS nama_toko_pengirim,
                     (SELECT k.id FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS kios_pengirim_id,
@@ -103,7 +105,9 @@ export const kirimPesanChat = async (req: Request, res: Response): Promise<void>
         const [inserted] = await db.query<ResultSetHeader>('INSERT INTO chat_pesan (percakapan_id, pengirim_id, isi) VALUES (?, ?, ?)', [conversationId, userId, isi]);
         await db.query('UPDATE chat_percakapan SET diperbarui_pada = CURRENT_TIMESTAMP WHERE id = ?', [conversationId]);
         const [rows] = await db.query<ChatRow[]>(
-            `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada, u.nama AS nama_pengirim,
+            `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada,
+                    CAST(UNIX_TIMESTAMP(p.dibuat_pada) * 1000 AS UNSIGNED) AS dibuat_pada_epoch_ms,
+                    u.nama AS nama_pengirim,
                     u.foto_profil_url,
                     (SELECT k.nama FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS nama_toko_pengirim,
                     (SELECT k.id FROM kios k WHERE k.pengguna_id = u.id AND k.status IN ('buka', 'tutup') LIMIT 1) AS kios_pengirim_id,
