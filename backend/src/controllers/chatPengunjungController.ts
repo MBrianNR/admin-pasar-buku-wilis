@@ -27,11 +27,16 @@ export const daftarPercakapanChat = async (req: Request, res: Response): Promise
                     CASE WHEN c.pengunjung_id = ? THEN k.nama ELSE (SELECT ks.nama FROM kios ks WHERE ks.pengguna_id = c.pengunjung_id AND ks.status IN ('buka', 'tutup') LIMIT 1) END AS nama_toko_lawan,
                     CASE WHEN c.pengunjung_id = ? THEN k.id ELSE (SELECT ks.id FROM kios ks WHERE ks.pengguna_id = c.pengunjung_id AND ks.status IN ('buka', 'tutup') LIMIT 1) END AS kios_lawan_id,
                     (SELECT p.isi FROM chat_pesan p WHERE p.percakapan_id = c.id ORDER BY p.id DESC LIMIT 1) AS pesan_terakhir,
-                    (SELECT p.dibuat_pada FROM chat_pesan p WHERE p.percakapan_id = c.id ORDER BY p.id DESC LIMIT 1) AS waktu_pesan
+                    (SELECT p.dibuat_pada FROM chat_pesan p WHERE p.percakapan_id = c.id ORDER BY p.id DESC LIMIT 1) AS waktu_pesan,
+                    (SELECT COUNT(*) FROM chat_pesan p
+                     WHERE p.percakapan_id = c.id AND p.pengirim_id <> ?
+                       AND p.id > COALESCE((SELECT b.pesan_terakhir_id FROM chat_baca b
+                                            WHERE b.percakapan_id = c.id AND b.pengguna_id = ? LIMIT 1), 0)
+                    ) AS jumlah_belum_dibaca
              FROM chat_percakapan c JOIN kios k ON k.id = c.kios_id
              WHERE c.pengunjung_id = ? OR (k.pengguna_id = ? AND k.status IN ('buka', 'tutup'))
              ORDER BY COALESCE(waktu_pesan, c.diperbarui_pada) DESC`,
-            [userId, userId, userId, userId, userId, userId]
+            [userId, userId, userId, userId, userId, userId, userId, userId]
         );
         res.json({ success: true, data: { percakapan: rows } });
     } catch (error) { serverError(res, error, 'Percakapan tidak dapat dimuat.'); }
@@ -76,6 +81,12 @@ export const daftarPesanChat = async (req: Request, res: Response): Promise<void
         if (!await pesertaPercakapan(conversationId, userId)) {
             res.status(403).json({ success: false, message: 'Anda tidak memiliki akses ke percakapan ini.' }); return;
         }
+        await db.query(
+            `INSERT INTO chat_baca (percakapan_id, pengguna_id, pesan_terakhir_id)
+             SELECT ?, ?, COALESCE(MAX(id), 0) FROM chat_pesan WHERE percakapan_id = ?
+             ON DUPLICATE KEY UPDATE pesan_terakhir_id = GREATEST(pesan_terakhir_id, VALUES(pesan_terakhir_id))`,
+            [conversationId, userId, conversationId]
+        );
         const [rows] = await db.query<ChatRow[]>(
             `SELECT p.id, p.pengirim_id, p.isi, p.dibuat_pada,
                     CAST(UNIX_TIMESTAMP(p.dibuat_pada) * 1000 AS UNSIGNED) AS dibuat_pada_epoch_ms,
