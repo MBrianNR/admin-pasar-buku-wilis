@@ -64,6 +64,19 @@ export function validateBukuInput(
     errors.harga = 'Harga wajib diisi dengan angka bulat.';
   }
 
+  if (typeof data.deskripsi === 'string' && data.deskripsi.length > 5000) {
+    errors.deskripsi = 'Deskripsi maksimal 5000 karakter.';
+  }
+  if (typeof data.penerbit === 'string' && data.penerbit.trim().length > 150) {
+    errors.penerbit = 'Penerbit maksimal 150 karakter.';
+  }
+  for (const [key, label, max] of [['tahun_terbit', 'Tahun terbit', 3000], ['jumlah_halaman', 'Jumlah halaman', 100000]] as const) {
+    const value = data[key];
+    if (value !== '' && value != null && (!Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > max)) {
+      errors[key] = `${label} harus berupa bilangan bulat yang valid.`;
+    }
+  }
+
   const isValid = Object.keys(errors).length === 0;
   const message = isValid ? '' : Object.values(errors)[0];
 

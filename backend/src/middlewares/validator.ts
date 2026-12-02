@@ -239,6 +239,59 @@ const checkBuku = (req: Request, res: Response, next: NextFunction, partial: boo
         clean.cover_file_key = key;
     }
 
+    for (const [key, max, label] of [
+        ['deskripsi', 5000, 'Deskripsi'],
+        ['penerbit', 150, 'Penerbit'],
+        ['kondisi_fisik', 100, 'Kondisi fisik']
+    ] as const) {
+        if (has(b, key)) {
+            if (b[key] !== null && (typeof b[key] !== 'string' || b[key].trim().length > max)) {
+                fail(res, `${label} maksimal ${max} karakter.`);
+                return;
+            }
+            clean[key] = typeof b[key] === 'string' ? b[key].trim() || null : null;
+        }
+    }
+
+    for (const [key, label, max] of [
+        ['tahun_terbit', 'Tahun terbit', 3000],
+        ['jumlah_halaman', 'Jumlah halaman', 100000]
+    ] as const) {
+        if (has(b, key)) {
+            const value = b[key] === null || b[key] === '' ? null : Number(b[key]);
+            if (value !== null && (!Number.isInteger(value) || value < 0 || value > max)) {
+                fail(res, `${label} harus berupa bilangan bulat antara 0 dan ${max}.`);
+                return;
+            }
+            clean[key] = value;
+        }
+    }
+
+    for (const [key, max, label] of [
+        ['foto_tambahan_urls', 4, 'Foto tambahan'],
+        ['foto_tambahan_file_keys', 4, 'Kunci foto tambahan']
+    ] as const) {
+        if (has(b, key)) {
+            const entries = b[key];
+            if (!Array.isArray(entries) || entries.length > max || entries.some(item => typeof item !== 'string')) {
+                fail(res, `${label} harus berupa daftar maksimal ${max} item.`);
+                return;
+            }
+            if (key === 'foto_tambahan_urls' && entries.some(item => item.length > 2048 || !/^https:\/\//i.test(item))) {
+                fail(res, 'Setiap foto tambahan harus memiliki URL HTTPS yang valid.');
+                return;
+            }
+            if (key === 'foto_tambahan_file_keys') {
+                const userId = String(res.locals.userId || '');
+                if (entries.some(item => item.length > 500 || !item.startsWith(`uploads/${userId}/`) || item.split('/').includes('..'))) {
+                    fail(res, 'Kunci foto tambahan tidak valid atau bukan milik akun ini.');
+                    return;
+                }
+            }
+            clean[key] = entries;
+        }
+    }
+
     if (partial && Object.keys(clean).length === 0) {
         fail(res, 'Tidak ada data yang dikirim untuk diubah!');
         return;

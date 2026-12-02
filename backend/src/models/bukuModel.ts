@@ -13,6 +13,13 @@ export interface Buku {
     harga: number;
     cover_url: string | null;
     cover_file_key: string | null;
+    deskripsi: string | null;
+    penerbit: string | null;
+    tahun_terbit: number | null;
+    kondisi_fisik: string | null;
+    jumlah_halaman: number | null;
+    foto_tambahan_urls: string[];
+    foto_tambahan_file_keys: string[];
 }
 
 export interface BukuInput {
@@ -24,13 +31,21 @@ export interface BukuInput {
     harga: number;
     cover_url?: string | null;
     cover_file_key?: string | null;
+    deskripsi?: string | null;
+    penerbit?: string | null;
+    tahun_terbit?: number | null;
+    kondisi_fisik?: string | null;
+    jumlah_halaman?: number | null;
+    foto_tambahan_urls?: string[];
+    foto_tambahan_file_keys?: string[];
 }
 
 type BukuRow = Buku & RowDataPacket;
 
 const SELECT_BUKU = `
     SELECT b.id, b.judul, b.penulis, s.nama AS kategori, b.kios_id, k.nama AS kios_nama, b.stok, b.harga,
-           b.cover_url, b.cover_file_key
+           b.cover_url, b.cover_file_key, b.deskripsi, b.penerbit, b.tahun_terbit,
+           b.kondisi_fisik, b.jumlah_halaman, b.foto_tambahan_urls, b.foto_tambahan_file_keys
     FROM buku b
     JOIN spesialisasi s ON s.id = b.spesialisasi_id
     JOIN kios k ON k.id = b.kios_id`;
@@ -47,8 +62,22 @@ const normalize = (r: BukuRow): Buku => ({
     stok: Number(r.stok),
     harga: Number(r.harga),
     cover_url: r.cover_url || null,
-    cover_file_key: r.cover_file_key || null
+    cover_file_key: r.cover_file_key || null,
+    deskripsi: r.deskripsi || null,
+    penerbit: r.penerbit || null,
+    tahun_terbit: r.tahun_terbit == null ? null : Number(r.tahun_terbit),
+    kondisi_fisik: r.kondisi_fisik || null,
+    jumlah_halaman: r.jumlah_halaman == null ? null : Number(r.jumlah_halaman),
+    foto_tambahan_urls: parseJsonArray(r.foto_tambahan_urls),
+    foto_tambahan_file_keys: parseJsonArray(r.foto_tambahan_file_keys)
 });
+
+const parseJsonArray = (value: unknown): string[] => {
+    if (Array.isArray(value)) return value.filter((entry): entry is string => typeof entry === 'string');
+    if (typeof value !== 'string') return [];
+    try { const parsed: unknown = JSON.parse(value); return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === 'string') : []; }
+    catch { return []; }
+};
 
 export const BukuModel = {
     async findAll(q: string, limit: number, offset: number): Promise<Buku[]> {
@@ -92,9 +121,11 @@ export const BukuModel = {
 
     async create(data: BukuInput): Promise<number> {
         const [result] = await db.query<ResultSetHeader>(
-            `INSERT INTO buku (judul, penulis, spesialisasi_id, kios_id, stok, harga, cover_url, cover_file_key)
-             SELECT ?, ?, id, ?, ?, ?, ?, ? FROM spesialisasi WHERE nama = ?`,
-            [data.judul, data.penulis, data.kios_id, data.stok, data.harga, data.cover_url ?? null, data.cover_file_key ?? null, data.kategori]
+            `INSERT INTO buku (judul, penulis, spesialisasi_id, kios_id, stok, harga, cover_url, cover_file_key, deskripsi, penerbit, tahun_terbit, kondisi_fisik, jumlah_halaman, foto_tambahan_urls, foto_tambahan_file_keys)
+             SELECT ?, ?, id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM spesialisasi WHERE nama = ?`,
+            [data.judul, data.penulis, data.kios_id, data.stok, data.harga, data.cover_url ?? null, data.cover_file_key ?? null,
+                data.deskripsi ?? null, data.penerbit ?? null, data.tahun_terbit ?? null, data.kondisi_fisik ?? null,
+                data.jumlah_halaman ?? null, JSON.stringify(data.foto_tambahan_urls ?? []), JSON.stringify(data.foto_tambahan_file_keys ?? []), data.kategori]
         );
         return result.insertId;
     },
@@ -102,7 +133,7 @@ export const BukuModel = {
     // Hanya kolom yang dikirim yang diubah
     async update(id: number, data: Partial<BukuInput>): Promise<boolean> {
         const sets: string[] = [];
-        const params: (string | number | null)[] = [];
+        const params: any[] = [];
 
         if (data.judul !== undefined) { sets.push('judul = ?'); params.push(data.judul); }
         if (data.penulis !== undefined) { sets.push('penulis = ?'); params.push(data.penulis); }
@@ -115,6 +146,13 @@ export const BukuModel = {
         if (data.harga !== undefined) { sets.push('harga = ?'); params.push(data.harga); }
         if (data.cover_url !== undefined) { sets.push('cover_url = ?'); params.push(data.cover_url); }
         if (data.cover_file_key !== undefined) { sets.push('cover_file_key = ?'); params.push(data.cover_file_key); }
+        if (data.deskripsi !== undefined) { sets.push('deskripsi = ?'); params.push(data.deskripsi); }
+        if (data.penerbit !== undefined) { sets.push('penerbit = ?'); params.push(data.penerbit); }
+        if (data.tahun_terbit !== undefined) { sets.push('tahun_terbit = ?'); params.push(data.tahun_terbit); }
+        if (data.kondisi_fisik !== undefined) { sets.push('kondisi_fisik = ?'); params.push(data.kondisi_fisik); }
+        if (data.jumlah_halaman !== undefined) { sets.push('jumlah_halaman = ?'); params.push(data.jumlah_halaman); }
+        if (data.foto_tambahan_urls !== undefined) { sets.push('foto_tambahan_urls = ?'); params.push(JSON.stringify(data.foto_tambahan_urls)); }
+        if (data.foto_tambahan_file_keys !== undefined) { sets.push('foto_tambahan_file_keys = ?'); params.push(JSON.stringify(data.foto_tambahan_file_keys)); }
 
         if (sets.length === 0) return true;
         const [result] = await db.query<ResultSetHeader>(`UPDATE buku SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);

@@ -13,6 +13,13 @@ export interface BukuItem {
   cover?: string | null;
   cover_file_key?: string | null;
   cover_url?: string | null;
+  deskripsi?: string | null;
+  penerbit?: string | null;
+  tahun_terbit?: number | null;
+  kondisi_fisik?: string | null;
+  jumlah_halaman?: number | null;
+  foto_tambahan_urls?: string[];
+  foto_tambahan_file_keys?: string[];
 }
 
 export const BUKU_CATEGORIES: string[] = [

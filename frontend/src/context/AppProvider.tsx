@@ -273,6 +273,16 @@ export default function AppProvider({ children }: AppProviderProps) {
           toast('Buku tersimpan, tetapi cover lama masih tertinggal di Blob.');
         });
       }
+      const oldGalleryKeys = previous?.foto_tambahan_file_keys || [];
+      const newGalleryKeys = new Set(saved.foto_tambahan_file_keys || []);
+      for (const key of oldGalleryKeys) {
+        if (key && !newGalleryKeys.has(key)) {
+          void deleteBlob(key).catch(error => {
+            console.warn('[Storage] Data buku tersimpan, tetapi foto tambahan lama belum terhapus.', error);
+            toast('Buku tersimpan, tetapi ada foto lama yang masih tertinggal di Blob.');
+          });
+        }
+      }
     } catch (error) {
       toast(error instanceof Error ? `Gagal menyimpan buku: ${error.message}` : 'Gagal menyimpan buku ke backend.');
     }
@@ -306,6 +316,9 @@ export default function AppProvider({ children }: AppProviderProps) {
               }
             } else {
               toast('Buku dihapus dari MySQL dan katalog');
+            }
+            for (const key of book?.foto_tambahan_file_keys || []) {
+              if (key) void deleteBlob(key).catch(error => console.warn('[Storage] Foto tambahan gagal dihapus dari Blob.', error));
             }
           } catch (error) {
             toast(error instanceof Error ? `Gagal menghapus buku: ${error.message}` : 'Gagal menghapus buku.');
