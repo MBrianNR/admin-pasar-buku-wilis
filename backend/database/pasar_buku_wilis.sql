@@ -197,9 +197,6 @@ INSERT INTO kios (id, nama, pemilik, whatsapp, email, status, jumlah_judul, tang
 ('A-02', 'Pustaka Kumala',        'Ibu Kumala',            '0812-1100-0002', '', 'buka',     940, '2024-02-03'),
 ('A-03', 'Wilis Book',            'Pak Anton',             '0812-1100-0003', '', 'buka',    1530, '2024-02-19'),
 ('A-04', 'Barokah',               'Bambang Soedjarwo',     '0812-9876-5432', '', 'buka',    6450, '2024-01-12'),
-('B-01', 'Arsip Lawas',           'Pak Darmo',             '0813-2200-0001', '', 'buka',    2100, '2023-03-05'),
-('B-02', 'Buku Langka',           'Bu Retno',              '0813-2200-0002', '', 'buka',     870, '2023-04-21'),
-('B-03', 'Antika Jaya',           'Pak Jaya',              '0813-2200-0003', '', 'buka',     640, '2023-06-09'),
 ('C-03', 'Kios Wilis Antik 80',   'Cak Suroso',            '0813-7761-0021', '', 'buka',    1120, '2023-03-04'),
 ('A-12', 'Kios Pustaka Lawas',    'Pak Bambang Soedjarwo', '0812-3456-7890', '', 'buka',    3200, '2024-01-12'),
 ('B-07', 'Kios Sahabat Buku',     'Bu Hj. Siti Maryam',    '0856-9922-1143', '', 'pending',     0, DATE_SUB(CURDATE(), INTERVAL 1 DAY)),
@@ -210,9 +207,6 @@ INSERT INTO kios_spesialisasi (kios_id, spesialisasi_id) VALUES
 ('A-02', 2),
 ('A-03', 5),
 ('A-04', 1), ('A-04', 2), ('A-04', 4),
-('B-01', 3),
-('B-02', 3),
-('B-03', 3),
 ('C-03', 5),
 ('A-12', 2),
 ('B-07', 1),
@@ -223,7 +217,6 @@ INSERT INTO buku (id, judul, penulis, spesialisasi_id, kios_id, stok) VALUES
 (2, 'Laskar Pelangi',           'Andrea Hirata',     2, 'A-02',  8),
 (3, 'Matematika SMA Kelas XII', 'Tim Erlangga',      1, 'A-01', 25),
 (4, 'Tafsir Al-Azhar',          'Buya Hamka',        4, 'B-19',  3),
-(5, 'Majalah Tempo 1982',       'Redaksi Tempo',     3, 'B-02',  2),
 (6, 'Si Buta dari Gua Hantu',   'Ganesh T.H.',       5, 'C-03',  5);
 
 -- Antrean moderasi (3 menunggu, 1 dilaporkan)

@@ -109,9 +109,6 @@ export const seed = (): AppState => ({
     kios('A-02', 'Pustaka Kumala', 'Ibu Kumala', '0812-1100-0002', 'Novel & Sastra', 'buka', 940, '03 Feb 2024'),
     kios('A-03', 'Wilis Book', 'Pak Anton', '0812-1100-0003', 'Komik', 'buka', 1530, '19 Feb 2024'),
     kios('A-04', 'Barokah', 'Bambang Soedjarwo', '0812-9876-5432', 'Buku Pelajaran|Agama & Kitab|Novel & Sastra', 'buka', 6450, '12 Jan 2024'),
-    kios('B-01', 'Arsip Lawas', 'Pak Darmo', '0813-2200-0001', 'Buku Langka & Antik', 'buka', 2100, '05 Mar 2023'),
-    kios('B-02', 'Buku Langka', 'Bu Retno', '0813-2200-0002', 'Buku Langka & Antik', 'buka', 870, '21 Apr 2023'),
-    kios('B-03', 'Antika Jaya', 'Pak Jaya', '0813-2200-0003', 'Buku Langka & Antik', 'buka', 640, '09 Jun 2023'),
     kios('C-03', 'Kios Wilis Antik 80', 'Cak Suroso', '0813-7761-0021', 'Komik', 'buka', 1120, '04 Mar 2023'),
     kios('A-12', 'Kios Pustaka Lawas', 'Pak Bambang Soedjarwo', '0812-3456-7890', 'Novel & Sastra', 'buka', 3200, '12 Jan 2024'),
     kios('B-07', 'Kios Sahabat Buku', 'Bu Hj. Siti Maryam', '0856-9922-1143', 'Buku Pelajaran', 'pending', 0, 'Kemarin'),
@@ -123,7 +120,6 @@ export const seed = (): AppState => ({
       ['Laskar Pelangi', 'Andrea Hirata', 'Novel & Sastra', 'A-02', 8],
       ['Matematika SMA Kelas XII', 'Tim Erlangga', 'Buku Pelajaran', 'A-01', 25],
       ['Tafsir Al-Azhar', 'Buya Hamka', 'Agama & Kitab', 'B-19', 3],
-      ['Majalah Tempo 1982', 'Redaksi Tempo', 'Buku Langka & Antik', 'B-02', 2],
       ['Si Buta dari Gua Hantu', 'Ganesh T.H.', 'Komik', 'C-03', 5]
     ] as const
   ).map((a, i) => ({ id: i + 1, j: a[0], p: a[1], c: a[2], k: a[3], st: a[4] })),
@@ -151,7 +147,16 @@ export function loadState(): AppState {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const saved = JSON.parse(raw);
-      if (saved) return saved;
+      if (saved) {
+        const nomorDummy = new Set(['B-01', 'B-02', 'B-03', 'B-04']);
+        const cleaned = {
+          ...saved,
+          kios: Array.isArray(saved.kios) ? saved.kios.filter((k: KiosItem) => !nomorDummy.has(k.id)) : [],
+          buku: Array.isArray(saved.buku) ? saved.buku.filter((b: { k?: string }) => !nomorDummy.has(b.k ?? '')) : [],
+        };
+        localStorage.setItem(KEY, JSON.stringify(cleaned));
+        return cleaned;
+      }
     }
   } catch {
     /* abaikan: pakai data awal */
