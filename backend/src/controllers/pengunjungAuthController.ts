@@ -1,10 +1,12 @@
 import type { Request, Response } from 'express';
 import bcrypt from 'bcrypt';
+import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { PengunjungModel } from '../models/pengunjungModel.js';
 import { KiosModel } from '../models/kiosModel.js';
 import type { KiosInput } from '../models/kiosModel.js';
 import { isDuplicateError, serverError } from '../utils/helpers.js';
+import { GoogleAuthError, verifyGoogleToken } from '../utils/googleAuth.js';
 
 const buatToken = (id: number): string => jwt.sign(
     { id, tipe: 'pengunjung' },
@@ -50,6 +52,60 @@ export const masukPengunjung = async (req: Request, res: Response): Promise<void
         });
     } catch (error) {
         serverError(res, error, 'Login gagal. Silakan coba lagi.');
+    }
+};
+
+export const masukGooglePengunjung = async (req: Request, res: Response): Promise<void> => {
+    const { idToken, accessToken } = req.body as { idToken?: string; accessToken?: string };
+    try {
+        const google = await verifyGoogleToken({ idToken, accessToken });
+        if (google.email.length > 150) {
+            res.status(400).json({ success: false, message: 'Email akun Google terlalu panjang.' });
+            return;
+        }
+
+        let id = (await PengunjungModel.findByGoogleId(google.sub))?.id ?? null;
+        let baru = false;
+
+        if (id === null) {
+            const sudahAda = await PengunjungModel.findByEmail(google.email);
+            if (sudahAda) {
+                // Email sudah terdaftar (verified oleh Google): hubungkan ke akun yang sama
+                await PengunjungModel.linkGoogle(sudahAda.id, google.sub, google.foto);
+                id = sudahAda.id;
+            } else {
+                // Akun Google tidak punya kata sandi; hash acak supaya login email+sandi tidak mungkin
+                const hashAcak = await bcrypt.hash(randomBytes(32).toString('hex'), 10);
+                try {
+                    id = await PengunjungModel.createGoogle(google.nama.slice(0, 100), google.email, hashAcak, google.sub, google.foto);
+                    baru = true;
+                } catch (error) {
+                    if (!isDuplicateError(error)) throw error;
+                    // Request paralel sudah membuat akunnya
+                    id = (await PengunjungModel.findByEmail(google.email))?.id ?? null;
+                }
+            }
+        }
+
+        const user = id === null ? null : await PengunjungModel.findById(id);
+        if (!user) {
+            serverError(res, new Error('Akun Google tidak ditemukan setelah dibuat.'), 'Login Google gagal. Silakan coba lagi.');
+            return;
+        }
+        res.status(baru ? 201 : 200).json({
+            success: true,
+            message: baru ? 'Pendaftaran dengan Google berhasil.' : 'Berhasil masuk.',
+            data: {
+                token: buatToken(user.id),
+                user: { id: user.id, nama: user.nama, email: user.email, foto_profil_url: user.foto_profil_url }
+            }
+        });
+    } catch (error) {
+        if (error instanceof GoogleAuthError) {
+            res.status(error.status).json({ success: false, message: error.message });
+            return;
+        }
+        serverError(res, error, 'Login Google gagal. Silakan coba lagi.');
     }
 };
 

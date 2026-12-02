@@ -42,5 +42,29 @@ export const PengunjungModel = {
             [nama, email, passwordHash]
         );
         return result.insertId;
+    },
+
+    async findByGoogleId(googleId: string): Promise<{ id: number } | null> {
+        const [rows] = await db.query<({ id: number } & RowDataPacket)[]>(
+            'SELECT id FROM pengguna WHERE google_id = ? LIMIT 1',
+            [googleId]
+        );
+        return rows[0] ?? null;
+    },
+
+    // Hubungkan akun email yang sudah ada dengan Google; foto Google hanya dipakai kalau belum punya foto
+    async linkGoogle(id: number, googleId: string, fotoUrl: string | null): Promise<void> {
+        await db.query(
+            'UPDATE pengguna SET google_id = ?, foto_profil_url = COALESCE(foto_profil_url, ?) WHERE id = ?',
+            [googleId, fotoUrl, id]
+        );
+    },
+
+    async createGoogle(nama: string, email: string, passwordHash: string, googleId: string, fotoUrl: string | null): Promise<number> {
+        const [result] = await db.query<ResultSetHeader>(
+            'INSERT INTO pengguna (nama, email, password_hash, google_id, foto_profil_url) VALUES (?, ?, ?, ?, ?)',
+            [nama, email, passwordHash, googleId, fotoUrl]
+        );
+        return result.insertId;
     }
 };

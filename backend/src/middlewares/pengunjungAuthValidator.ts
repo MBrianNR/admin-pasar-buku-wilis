@@ -54,6 +54,26 @@ export const validatePengunjungLogin = (req: Request, res: Response, next: NextF
     next();
 };
 
+export const validatePengunjungGoogle = (req: Request, res: Response, next: NextFunction): void => {
+    const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
+        ? req.body as Record<string, unknown>
+        : {};
+    const idToken = body.id_token ?? body.idToken;
+    const accessToken = body.access_token ?? body.accessToken;
+
+    const valid = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 4096;
+    if (!valid(idToken) && !valid(accessToken)) {
+        gagal(res, 'Token Google wajib dikirim.');
+        return;
+    }
+
+    req.body = {
+        idToken: valid(idToken) ? idToken : undefined,
+        accessToken: valid(accessToken) ? accessToken : undefined,
+    };
+    next();
+};
+
 export const validatePengajuanToko = (req: Request, res: Response, next: NextFunction): void => {
     const body = req.body && typeof req.body === 'object' && !Array.isArray(req.body)
         ? req.body as Record<string, unknown>
