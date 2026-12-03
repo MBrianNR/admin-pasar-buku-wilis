@@ -6,7 +6,7 @@ import { kirimNotifikasiKePengguna } from '../utils/pushNotification.js';
 
 type ForumRow = RowDataPacket & Record<string, unknown>;
 
-const postColumns = `p.id, p.username, p.judul, p.isi, p.status, p.created_at,
+const postColumns = `p.id, p.pengunjung_id, p.username, p.judul, p.isi, p.status, p.created_at,
     CAST(UNIX_TIMESTAMP(p.created_at) * 1000 AS UNSIGNED) AS created_at_epoch_ms,
     u.foto_profil_url,
     (SELECT COUNT(*) FROM forum_balasan b WHERE b.forum_post_id = p.id) AS jumlah_balasan`;
@@ -132,7 +132,7 @@ const notifikasiBalasanForum = async (postId: number, penulisId: number, isi: st
         await kirimNotifikasiKePengguna(penerima, {
             judul: judulTopik ? `Balasan baru: ${judulTopik}`.slice(0, 80) : 'Balasan baru di forum',
             isi: namaPenulis ? `${namaPenulis}: ${ringkas}` : ringkas,
-            data: { tipe: 'forum_balasan', topik_id: String(postId) },
+            data: { tipe: 'forum_balasan', topik_id: String(postId), id: String(postId) },
             tag: `forum_${postId}`,
             channelId: 'forum_balasan_v2',
         });
