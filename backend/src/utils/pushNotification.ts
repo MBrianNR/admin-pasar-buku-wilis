@@ -42,6 +42,8 @@ export type IsiNotifikasi = {
     data?: Record<string, string>;
     // Notifikasi dengan tag sama saling menggantikan (tidak menumpuk per pesan).
     tag?: string;
+    // Channel Android; default 'chat'. Forum memakai 'forum_balasan_v2'.
+    channelId?: string;
 };
 
 // Kirim notifikasi ke semua perangkat milik pengguna. Fungsi ini sengaja di-await
@@ -68,7 +70,7 @@ export const kirimNotifikasiKePengguna = async (penggunaIds: number[], pesan: Is
                 ttl: 60 * 60 * 1000,
                 notification: {
                     // Sama dengan channel 'chat' yang dibuat aplikasi (prioritas tinggi = pop-up)
-                    channelId: 'chat',
+                    channelId: pesan.channelId ?? 'chat',
                     tag: pesan.tag,
                     sound: 'default',
                     defaultVibrateTimings: true,
