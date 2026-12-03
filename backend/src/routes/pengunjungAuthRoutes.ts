@@ -3,6 +3,7 @@ import { ajukanTokoPengunjung, daftarPengunjung, denahPengunjung, masukGooglePen
 import { validatePengajuanToko, validatePengunjungGoogle, validatePengunjungLogin, validatePengunjungRegister } from '../middlewares/pengunjungAuthValidator.js';
 import { optionalPengunjungToken, verifyPengunjungToken } from '../middlewares/pengunjungAuth.js';
 import { daftarPesanChat, daftarPercakapanChat, kirimPesanChat, mulaiPercakapanChat } from '../controllers/chatPengunjungController.js';
+import { hapusFcmToken, simpanFcmToken } from '../controllers/fcmTokenController.js';
 import { buatBalasanTopikPengunjung, buatTopikPengunjung, daftarBalasanTopikPengunjung, daftarTopikPengunjung } from '../controllers/forumPengunjungController.js';
 
 const router = Router();
@@ -23,5 +24,7 @@ router.get('/chat/percakapan', verifyPengunjungToken, daftarPercakapanChat);
 router.post('/chat/percakapan', verifyPengunjungToken, mulaiPercakapanChat);
 router.get('/chat/percakapan/:id/pesan', verifyPengunjungToken, daftarPesanChat);
 router.post('/chat/percakapan/:id/pesan', verifyPengunjungToken, kirimPesanChat);
+router.post('/fcm-token', verifyPengunjungToken, simpanFcmToken);
+router.delete('/fcm-token', verifyPengunjungToken, hapusFcmToken);
 
 export default router;

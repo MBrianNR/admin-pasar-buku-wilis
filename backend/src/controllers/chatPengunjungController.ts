@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import db from '../config/db.js';
 import { serverError } from '../utils/helpers.js';
+import { kirimNotifikasiKePengguna } from '../utils/pushNotification.js';
 
 type ChatRow = RowDataPacket & Record<string, any>;
 
@@ -125,6 +126,39 @@ export const kirimPesanChat = async (req: Request, res: Response): Promise<void>
                     (p.pengirim_id = ?) AS dari_saya
              FROM chat_pesan p JOIN pengguna u ON u.id = p.pengirim_id WHERE p.id = ?`, [userId, inserted.insertId]
         );
+        await notifikasiPesanBaru(conversationId, userId, isi, rows[0]);
         res.status(201).json({ success: true, data: { pesan: rows[0] } });
     } catch (error) { serverError(res, error, 'Pesan gagal dikirim.'); }
+};
+
+// Kirim push notification ke lawan bicara: pengunjung -> pemilik kios, atau sebaliknya.
+// Field di `data` disamakan dengan baris daftar percakapan supaya aplikasi bisa
+// langsung membuka chat yang benar saat notifikasi diketuk.
+const notifikasiPesanBaru = async (conversationId: number, pengirimId: number, isi: string, pesan: ChatRow | undefined): Promise<void> => {
+    const [rows] = await db.query<ChatRow[]>(
+        `SELECT c.pengunjung_id, c.kios_id, k.pengguna_id AS pemilik_id, k.nama AS nama_toko
+         FROM chat_percakapan c JOIN kios k ON k.id = c.kios_id WHERE c.id = ? LIMIT 1`, [conversationId]
+    );
+    const percakapan = rows[0];
+    if (!percakapan) return;
+    const dariPengunjung = Number(percakapan.pengunjung_id) === pengirimId;
+    const penerimaId = Number(dariPengunjung ? percakapan.pemilik_id : percakapan.pengunjung_id);
+    const teks = (v: unknown): string => (v == null ? '' : String(v));
+    const nama = teks(pesan?.nama_pengirim) || 'Pesan baru';
+    const toko = teks(pesan?.nama_toko_pengirim).trim();
+    await kirimNotifikasiKePengguna([penerimaId], {
+        judul: toko ? `${nama} \u00b7 ${toko}` : nama,
+        isi,
+        data: {
+            tipe: 'chat',
+            id: String(conversationId),
+            kios_id: teks(percakapan.kios_id),
+            nama_toko: teks(percakapan.nama_toko),
+            nama_lawan: nama,
+            foto_lawan: teks(pesan?.foto_profil_url),
+            nama_toko_lawan: toko,
+            kios_lawan_id: teks(pesan?.kios_pengirim_id),
+        },
+        tag: `chat_${conversationId}`,
+    });
 };
