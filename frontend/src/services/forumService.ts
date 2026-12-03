@@ -4,8 +4,8 @@ import { ForumPostItem } from '@/types';
 export const forumService = {
   /** Ambil daftar postingan forum beserta statusnya. */
   async getPosts(status?: string): Promise<ForumPostItem[]> {
-    const result = await apiRequest<{ data: any[] }>(`/api/forum${status ? `?status=${encodeURIComponent(status)}` : ''}`);
-    return (result.data ?? []).map(post => ({
+    const result = await apiRequest<any[]>(`/api/forum${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+    return result.map(post => ({
       id: Number(post.id),
       u: String(post.username ?? 'Pengunjung'),
       j: String(post.judul ?? ''),
