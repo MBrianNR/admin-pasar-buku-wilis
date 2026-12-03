@@ -2,7 +2,7 @@
  * Definisi tipe data dan status Forum Moderasi
  */
 
-export type ForumPostStatus = 'pending' | 'laporan' | 'disetujui';
+export type ForumPostStatus = 'pending' | 'laporan' | 'disetujui' | 'dipertahankan';
 
 export interface ForumPostItem {
   id: number;

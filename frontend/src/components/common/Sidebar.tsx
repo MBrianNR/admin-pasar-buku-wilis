@@ -26,7 +26,6 @@ export default function Sidebar() {
           <Link key={m.path} href={`/${m.path}`} className={m.path === route ? 'on' : ''}>
             <Icon name={m.icon} />
             {m.label}
-            {m.path === 'moderasi' && data.post.length > 0 && <span className="cnt">{data.post.length}</span>}
           </Link>
         ))}
       </nav>

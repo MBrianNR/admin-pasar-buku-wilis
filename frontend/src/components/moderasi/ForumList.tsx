@@ -6,15 +6,14 @@ import { ForumPostItem } from '@/types';
 
 export interface ForumListProps {
   posts: ForumPostItem[];
-  onApprove: (id: number | string) => void;
   onDelete: (id: number | string) => void;
 }
 
-export default function ForumList({ posts, onApprove, onDelete }: ForumListProps) {
+export default function ForumList({ posts, onDelete }: ForumListProps) {
   if (!posts || posts.length === 0) {
     return (
       <section className="card" style={{ padding: 40, textAlign: 'center', color: 'var(--mut)' }}>
-        Semua postingan sudah dimoderasi.
+        Belum ada postingan forum.
       </section>
     );
   }
@@ -25,7 +24,6 @@ export default function ForumList({ posts, onApprove, onDelete }: ForumListProps
         <ForumItem
           key={post.id}
           post={post}
-          onApprove={onApprove}
           onDelete={onDelete}
         />
       ))}

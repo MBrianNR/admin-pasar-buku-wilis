@@ -26,7 +26,7 @@ export const MENU: MenuItem[] = [
   { path: 'toko', icon: 'store', label: 'Toko & Kios Wilis' },
   { path: 'katalog', icon: 'book', label: 'Katalog Buku' },
   { path: 'denah', icon: 'map', label: 'Denah Pasar Wilis' },
-  { path: 'moderasi', icon: 'chat', label: 'Moderasi Forum' },
+  { path: 'moderasi', icon: 'chat', label: 'Forum Diskusi' },
   { path: 'pengaturan', icon: 'gear', label: 'Pengaturan' }
 ];
 
@@ -55,7 +55,7 @@ export const PAGE_HEADERS: Record<string, PageHeaderConfig> = {
     action: 'newBuku'
   },
   denah: { title: 'Denah Pasar Wilis', button: 'Update Denah', action: 'updateDenah' },
-  moderasi: { title: 'Moderasi Forum' },
+  moderasi: { title: 'Forum Diskusi' },
   pengaturan: { title: 'Pengaturan' }
 };
 

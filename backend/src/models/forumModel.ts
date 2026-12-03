@@ -65,12 +65,12 @@ export const ForumModel = {
         return result.insertId;
     },
 
-    // Hanya postingan yang masih di antrean yang bisa dimoderasi
-    async moderate(id: number, status: 'disetujui' | 'dipertahankan' | 'dihapus', adminId: number): Promise<boolean> {
+    // Admin hanya menghapus postingan aktif; status dihapus disimpan agar riwayat tetap ada.
+    async remove(id: number, adminId: number): Promise<boolean> {
         const [result] = await db.query<ResultSetHeader>(
-            `UPDATE forum_post SET status = ?, dimoderasi_at = NOW(), dimoderasi_oleh = ?
-             WHERE id = ? AND status IN ('pending', 'laporan')`,
-            [status, adminId, id]
+            `UPDATE forum_post SET status = 'dihapus', dimoderasi_at = NOW(), dimoderasi_oleh = ?
+             WHERE id = ? AND status IN ('pending', 'laporan', 'disetujui', 'dipertahankan')`,
+            [adminId, id]
         );
         return result.affectedRows > 0;
     }

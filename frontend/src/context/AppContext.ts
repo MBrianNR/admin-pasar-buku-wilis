@@ -53,7 +53,6 @@ export interface AppContextValue {
   deleteBuku: (id: number | string) => void;
   updateDenah: () => void;
   openProfileCatalog: (id: string) => void;
-  approvePost: (id: number | string) => void;
   deletePost: (id: number | string) => void;
   saveSettings: (settings: PengaturanItem) => void;
   headerActions: Record<string, () => void>;

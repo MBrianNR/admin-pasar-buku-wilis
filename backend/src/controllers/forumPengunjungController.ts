@@ -10,25 +10,22 @@ const postColumns = `p.id, p.username, p.judul, p.isi, p.status, p.created_at,
     u.foto_profil_url,
     (SELECT COUNT(*) FROM forum_balasan b WHERE b.forum_post_id = p.id) AS jumlah_balasan`;
 
-const findVisiblePost = async (postId: number, visitorId?: number): Promise<ForumRow | null> => {
+const findVisiblePost = async (postId: number): Promise<ForumRow | null> => {
     const [rows] = await db.query<ForumRow[]>(
         `SELECT ${postColumns} FROM forum_post p LEFT JOIN pengguna u ON u.id = p.pengunjung_id
-         WHERE p.id = ? AND (p.status IN ('disetujui', 'dipertahankan')
-           OR (p.status = 'pending' AND p.pengunjung_id = ?)) LIMIT 1`,
-        [postId, visitorId ?? null]
+         WHERE p.id = ? AND p.status IN ('disetujui', 'dipertahankan') LIMIT 1`,
+        [postId]
     );
     return rows[0] ?? null;
 };
 
 export const daftarTopikPengunjung = async (_req: Request, res: Response): Promise<void> => {
-    const visitorId = Number(res.locals.pengunjungId) || null;
     try {
         const [rows] = await db.query<ForumRow[]>(
             `SELECT ${postColumns} FROM forum_post p LEFT JOIN pengguna u ON u.id = p.pengunjung_id
              WHERE p.status IN ('disetujui', 'dipertahankan')
-                OR (p.status = 'pending' AND p.pengunjung_id = ?)
              ORDER BY p.created_at DESC, p.id DESC LIMIT 100`,
-            [visitorId]
+            []
         );
         res.status(200).json({ success: true, data: { topik: rows } });
     } catch (error) {
@@ -52,11 +49,11 @@ export const buatTopikPengunjung = async (req: Request, res: Response): Promise<
         }
         const [result] = await db.query<ResultSetHeader>(
             `INSERT INTO forum_post (pengunjung_id, username, judul, isi, status, alasan)
-             VALUES (?, ?, ?, ?, 'pending', '')`,
+             VALUES (?, ?, ?, ?, 'disetujui', '')`,
             [visitorId, String(users[0].nama).slice(0, 80), judul, isi]
         );
-        const post = await findVisiblePost(result.insertId, visitorId);
-        res.status(201).json({ success: true, message: 'Topik dikirim untuk moderasi admin.', data: { topik: post } });
+        const post = await findVisiblePost(result.insertId);
+        res.status(201).json({ success: true, message: 'Topik berhasil diterbitkan.', data: { topik: post } });
     } catch (error) {
         serverError(res, error, 'Topik forum gagal dibuat.');
     }
@@ -64,15 +61,14 @@ export const buatTopikPengunjung = async (req: Request, res: Response): Promise<
 
 export const daftarBalasanTopikPengunjung = async (req: Request, res: Response): Promise<void> => {
     const postId = Number(req.params.id);
-    const visitorId = Number(res.locals.pengunjungId) || undefined;
     if (!Number.isSafeInteger(postId) || postId <= 0) {
         res.status(400).json({ success: false, message: 'ID topik tidak valid.' });
         return;
     }
     try {
-        const post = await findVisiblePost(postId, visitorId);
+        const post = await findVisiblePost(postId);
         if (!post) {
-            res.status(404).json({ success: false, message: 'Topik tidak ditemukan atau belum disetujui admin.' });
+            res.status(404).json({ success: false, message: 'Topik tidak ditemukan atau sudah dihapus.' });
             return;
         }
         const [replies] = await db.query<ForumRow[]>(
@@ -98,13 +94,9 @@ export const buatBalasanTopikPengunjung = async (req: Request, res: Response): P
         return;
     }
     try {
-        const post = await findVisiblePost(postId, visitorId);
+        const post = await findVisiblePost(postId);
         if (!post) {
-            res.status(404).json({ success: false, message: 'Topik tidak ditemukan atau belum disetujui admin.' });
-            return;
-        }
-        if (post.status === 'pending') {
-            res.status(409).json({ success: false, message: 'Balasan tersedia setelah topik disetujui admin.' });
+            res.status(404).json({ success: false, message: 'Topik tidak ditemukan atau sudah dihapus.' });
             return;
         }
         const [result] = await db.query<ResultSetHeader>(

@@ -43,9 +43,9 @@ Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
 ### Forum diskusi pengunjung
 
 Jalankan `database/migrations/008_forum_pengunjung.sql` sekali pada database Railway setelah migrasi forum dan akun pengunjung tersedia.
-Endpoint `GET /api/pengunjung/forum` menampilkan topik yang disetujui admin (serta topik pending milik akun yang sedang login).
-Topik baru dikirim lewat `POST /api/pengunjung/forum` dan masuk antrean moderasi; balasan disimpan lewat
-`POST /api/pengunjung/forum/:id/balasan`. Aplikasi mobile mengambil daftar dan balasan dari endpoint ini agar tersinkron di perangkat.
+Endpoint `GET /api/pengunjung/forum` menampilkan topik yang tayang.
+Topik baru dari aplikasi pengunjung langsung tayang lewat `POST /api/pengunjung/forum`; balasan bisa langsung dikirim lewat
+`POST /api/pengunjung/forum/:id/balasan`. Admin dapat melihat semua postingan di halaman Forum Diskusi dan menghapus konten yang tidak sesuai.
 
 ## 3. Jalankan server
 
@@ -123,10 +123,8 @@ Semua endpoint selain `register` dan `login` wajib memakai token. Prefix: `/api`
 | Katalog | `GET /buku/:id`, `POST /buku`, `PUT /buku/:id`, `DELETE /buku/:id` | `judul`, `penulis`, `kategori`, `kios_id`, `stok` |
 | Denah | `GET /denah?blok=A` | slot kios + ringkasan, tab A = lorong A-B, B = B-C, C = C |
 | Denah | `POST /denah/update` | tombol Update Denah |
-| Moderasi | `GET /forum` | antrean (pending + laporan); `?status=disetujui` dst. untuk riwayat |
-| Moderasi | `POST /forum` | isi antrean (uji / aplikasi pengunjung) |
-| Moderasi | `PATCH /forum/:id/approve` | pending -> disetujui, laporan -> dipertahankan |
-| Moderasi | `DELETE /forum/:id` | status jadi `dihapus` (baris tetap ada supaya hitungan "Sudah Dimoderasi" benar) |
+| Forum Diskusi | `GET /forum` | postingan lama (pending + laporan); `?status=disetujui` atau `?status=dipertahankan` untuk postingan tayang |
+| Forum Diskusi | `DELETE /forum/:id` | tandai postingan tidak sesuai sebagai `dihapus`; riwayat tetap ada |
 | Pengaturan | `GET /pengaturan`, `PUT /pengaturan` | `nama_website`, `headline`, `deskripsi` (maks 160), `whatsapp`, `email` |
 
 ## 7. Pemetaan nama field frontend -> API

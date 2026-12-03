@@ -4,7 +4,7 @@ import type { PostInput } from '../models/forumModel.js';
 import { isForumStatus } from '../middlewares/validator.js';
 import { queryText, serverError } from '../utils/helpers.js';
 
-// Tanpa ?status= : antrean moderasi (pending + laporan). Dengan ?status=disetujui dst. : riwayat.
+// Tanpa ?status= : postingan lama yang perlu perhatian. Dengan ?status= : daftar sesuai status.
 export const getForum = async (req: Request, res: Response): Promise<void> => {
     const status = queryText(req.query.status);
     if (status && !isForumStatus(status)) {
@@ -23,13 +23,13 @@ export const getForum = async (req: Request, res: Response): Promise<void> => {
     }
 };
 
-// Dipakai untuk mengisi antrean (mis. dari aplikasi pengunjung) dan untuk uji Postman
+// Endpoint administrasi lama; forum aplikasi pengunjung menerbitkan topik langsung.
 export const createPost = async (req: Request, res: Response): Promise<void> => {
     try {
         const id = await ForumModel.create(req.body as PostInput);
         res.status(201).json({
             success: true,
-            message: 'Postingan masuk antrean moderasi.',
+            message: 'Postingan berhasil dibuat.',
             data: await ForumModel.findById(id)
         });
     } catch (error) {
@@ -37,37 +37,7 @@ export const createPost = async (req: Request, res: Response): Promise<void> => 
     }
 };
 
-// Pending -> disetujui (tayang). Laporan -> dipertahankan (laporan diabaikan).
-export const approvePost = async (req: Request, res: Response): Promise<void> => {
-    const id = Number(req.params.id);
-
-    try {
-        const post = await ForumModel.findById(id);
-        if (!post) {
-            res.status(404).json({ success: false, message: 'Postingan tidak ditemukan.' });
-            return;
-        }
-
-        const isReport = post.status === 'laporan';
-        const ok = await ForumModel.moderate(id, isReport ? 'dipertahankan' : 'disetujui', res.locals.userId as number);
-        if (!ok) {
-            res.status(409).json({ success: false, message: 'Postingan sudah dimoderasi.' });
-            return;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: isReport
-                ? 'Laporan diabaikan, postingan dipertahankan'
-                : 'Postingan disetujui dan ditayangkan',
-            data: await ForumModel.findById(id)
-        });
-    } catch (error) {
-        serverError(res, error, 'Gagal memoderasi postingan.');
-    }
-};
-
-// "Tolak" / "Hapus Postingan": baris tidak dibuang, statusnya jadi "dihapus" supaya hitungan "Sudah Dimoderasi" tetap benar
+// Postingan ditandai dihapus supaya riwayat tetap tercatat dan tidak tampil di aplikasi.
 export const deletePost = async (req: Request, res: Response): Promise<void> => {
     const id = Number(req.params.id);
 
@@ -78,7 +48,7 @@ export const deletePost = async (req: Request, res: Response): Promise<void> => 
             return;
         }
 
-        if (!(await ForumModel.moderate(id, 'dihapus', res.locals.userId as number))) {
+        if (!(await ForumModel.remove(id, res.locals.userId as number))) {
             res.status(409).json({ success: false, message: 'Postingan sudah dimoderasi.' });
             return;
         }

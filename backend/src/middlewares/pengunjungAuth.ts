@@ -21,8 +21,7 @@ export const verifyPengunjungToken = (req: Request, res: Response, next: NextFun
     }
 };
 
-// Forum boleh dibaca tanpa akun; bila token tersedia, izinkan pemilik melihat topik
-// miliknya yang masih menunggu moderasi.
+// Daftar forum publik bisa dibaca tanpa akun; menulis tetap wajib login.
 export const optionalPengunjungToken = (req: Request, res: Response, next: NextFunction): void => {
     const [scheme, token] = (req.headers.authorization || '').split(' ');
     if (!token) {

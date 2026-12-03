@@ -343,17 +343,6 @@ export default function AppProvider({ children }: AppProviderProps) {
     goTo('katalog', '', true);
   };
 
-  // ---- aksi: moderasi forum ----
-  const approvePost = (id: number | string) => {
-    const post = data.post.find(p => p.id === id);
-    update(d => ({ ...d, post: d.post.filter(p => p.id !== id), done: d.done + 1 }));
-    toast(
-      post && post.s === 'laporan'
-        ? 'Laporan diabaikan, postingan dipertahankan'
-        : 'Postingan disetujui dan ditayangkan'
-    );
-  };
-
   const deletePost = (id: number | string) => {
     update(d => ({ ...d, post: d.post.filter(p => p.id !== id), done: d.done + 1 }));
     toast('Postingan dihapus');
@@ -409,7 +398,6 @@ export default function AppProvider({ children }: AppProviderProps) {
     deleteBuku,
     updateDenah,
     openProfileCatalog,
-    approvePost,
     deletePost,
     saveSettings,
     headerActions
