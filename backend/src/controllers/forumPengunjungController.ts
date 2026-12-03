@@ -2,10 +2,11 @@ import type { Request, Response } from 'express';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import db from '../config/db.js';
 import { serverError } from '../utils/helpers.js';
+import { kirimNotifikasiKePengguna } from '../utils/pushNotification.js';
 
 type ForumRow = RowDataPacket & Record<string, unknown>;
 
-const postColumns = `p.id, p.username, p.judul, p.isi, p.status, p.created_at,
+const postColumns = `p.id, p.pengunjung_id, p.username, p.judul, p.isi, p.status, p.created_at,
     CAST(UNIX_TIMESTAMP(p.created_at) * 1000 AS UNSIGNED) AS created_at_epoch_ms,
     u.foto_profil_url,
     (SELECT COUNT(*) FROM forum_balasan b WHERE b.forum_post_id = p.id) AS jumlah_balasan`;
@@ -110,7 +111,17 @@ export const buatBalasanTopikPengunjung = async (req: Request, res: Response): P
              FROM forum_balasan b JOIN pengguna u ON u.id = b.pengunjung_id WHERE b.id = ? LIMIT 1`,
             [result.insertId]
         );
-        res.status(201).json({ success: true, data: { balasan: rows[0] } });
+        const reply = rows[0];
+        const pemilikTopik = Number(post.pengunjung_id);
+        if (pemilikTopik > 0 && pemilikTopik !== visitorId) {
+            await kirimNotifikasiKePengguna([pemilikTopik], {
+                judul: `${String(reply?.username ?? 'Pengguna')} membalas topikmu`,
+                isi,
+                data: { tipe: 'forum', id: String(postId) },
+                tag: `forum_${postId}`,
+            });
+        }
+        res.status(201).json({ success: true, data: { balasan: reply } });
     } catch (error) {
         serverError(res, error, 'Balasan forum gagal dikirim.');
     }

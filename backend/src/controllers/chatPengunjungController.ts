@@ -2,10 +2,7 @@ import type { Request, Response } from 'express';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import db from '../config/db.js';
 import { serverError } from '../utils/helpers.js';
-<<<<<<< HEAD
 import { kirimNotifikasiKePengguna } from '../utils/pushNotification.js';
-=======
->>>>>>> origin/main
 
 type ChatRow = RowDataPacket & Record<string, any>;
 
@@ -129,7 +126,6 @@ export const kirimPesanChat = async (req: Request, res: Response): Promise<void>
                     (p.pengirim_id = ?) AS dari_saya
              FROM chat_pesan p JOIN pengguna u ON u.id = p.pengirim_id WHERE p.id = ?`, [userId, inserted.insertId]
         );
-<<<<<<< HEAD
         await notifikasiPesanBaru(conversationId, userId, isi, rows[0]);
         res.status(201).json({ success: true, data: { pesan: rows[0] } });
     } catch (error) { serverError(res, error, 'Pesan gagal dikirim.'); }
@@ -166,8 +162,3 @@ const notifikasiPesanBaru = async (conversationId: number, pengirimId: number, i
         tag: `chat_${conversationId}`,
     });
 };
-=======
-        res.status(201).json({ success: true, data: { pesan: rows[0] } });
-    } catch (error) { serverError(res, error, 'Pesan gagal dikirim.'); }
-};
->>>>>>> origin/main

@@ -58,6 +58,7 @@ export const kirimNotifikasiKePengguna = async (penggunaIds: number[], pesan: Is
         if (tokens.length === 0) return;
 
         const body = pesan.isi.length > 180 ? `${pesan.isi.slice(0, 177)}...` : pesan.isi;
+        const channelId = pesan.data?.tipe === 'forum' ? 'forum_balasan_v2' : 'chat';
         const result = await getMessaging(firebase).sendEachForMulticast({
             tokens,
             notification: { title: pesan.judul, body },
@@ -67,8 +68,8 @@ export const kirimNotifikasiKePengguna = async (penggunaIds: number[], pesan: Is
                 priority: 'high',
                 ttl: 60 * 60 * 1000,
                 notification: {
-                    // Sama dengan channel 'chat' yang dibuat aplikasi (prioritas tinggi = pop-up)
-                    channelId: 'chat',
+                    // Harus sama dengan channel yang dibuat aplikasi.
+                    channelId,
                     tag: pesan.tag,
                     sound: 'default',
                     defaultVibrateTimings: true,
