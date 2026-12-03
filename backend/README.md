@@ -40,6 +40,13 @@ atau nama variabel MySQL Railway (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLP
 Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
 `flutter run --dart-define=API_URL=https://<domain-backend-railway>`.
 
+### Forum diskusi pengunjung
+
+Jalankan `database/migrations/008_forum_pengunjung.sql` sekali pada database Railway setelah migrasi forum dan akun pengunjung tersedia.
+Endpoint `GET /api/pengunjung/forum` menampilkan topik yang disetujui admin (serta topik pending milik akun yang sedang login).
+Topik baru dikirim lewat `POST /api/pengunjung/forum` dan masuk antrean moderasi; balasan disimpan lewat
+`POST /api/pengunjung/forum/:id/balasan`. Aplikasi mobile mengambil daftar dan balasan dari endpoint ini agar tersinkron di perangkat.
+
 ## 3. Jalankan server
 
 ```bash
