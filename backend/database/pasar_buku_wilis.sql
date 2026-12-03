@@ -219,21 +219,7 @@ INSERT INTO buku (id, judul, penulis, spesialisasi_id, kios_id, stok) VALUES
 (4, 'Tafsir Al-Azhar',          'Buya Hamka',        4, 'B-19',  3),
 (6, 'Si Buta dari Gua Hantu',   'Ganesh T.H.',       5, 'C-03',  5);
 
--- Antrean moderasi (3 menunggu, 1 dilaporkan)
-INSERT INTO forum_post (id, username, judul, isi, status, alasan) VALUES
-(1, 'Rina Dewi',       'Request: "Sejarah Malang Tempo Doeloe"', 'Ada yang punya cetakan lama? Siap beli di kios mana pun.',   'pending', 'Permintaan buku baru dari pengunjung.'),
-(2, 'Budi_Kolektor',   'Jual komik Tintin edisi 1970',           'Menawarkan transaksi langsung di luar pasar.',               'pending', 'Perlu dicek: ajakan transaksi di luar kios.'),
-(3, 'Anonim88',        'Promo judi online!!',                    'Klik link ini untuk bonus new member.',                      'laporan', 'Dilaporkan 5 pengguna: spam & konten tidak pantas.'),
-(4, 'Sari Mahasiswi',  'Cari Kitab Fiqih untuk skripsi',         'Ada yang jual Fiqih Sunnah lengkap?',                        'pending', 'Permintaan buku baru dari pengunjung.');
-
--- Riwayat moderasi (12 postingan sudah dimoderasi, sesuai angka "Sudah Dimoderasi: 12" di frontend)
-INSERT INTO forum_post (username, judul, isi, status, alasan, dimoderasi_at, dimoderasi_oleh) VALUES
-('Dewi_Lestari',  'Cari buku Fisika kelas XI',        'Ada yang jual bekas, kondisi masih bagus?',  'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 12 DAY), 1),
-('Agus_Pelajar',  'Novel Ronggeng Dukuh Paruk',       'Cari trilogi lengkap.',                      'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 11 DAY), 1),
-('Promo_Murah',   'Diskon besar judi bola',           'Daftar sekarang dapat bonus.',               'dihapus',       'Spam.',                                 DATE_SUB(NOW(), INTERVAL 10 DAY), 1),
-('Hendra_K',      'Komik Wiro Sableng lengkap',       'Ada stok seri 1-50?',                        'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 9 DAY),  1),
-('Lia_Mahasiswi', 'Buku Statistika Dasar',            'Cari edisi lama yang murah.',                'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 8 DAY),  1),
-('Anon_Cuan',     'Klik link ini',                    'Hadiah gratis untuk 100 pengunjung.',        'dihapus',       'Dilaporkan 3 pengguna: spam.',          DATE_SUB(NOW(), INTERVAL 7 DAY),  1),
+/* Topik demo lama dihapus; migrasi 009 membersihkan data yang sudah ada.
 ('Pak_Haryo',     'Majalah Intisari 1990-an',         'Siapa punya koleksi?',                       'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 6 DAY),  1),
 ('Rizky_Pustaka', 'Kritik harga kios tertentu',       'Harga terlalu tinggi dibanding kios lain.',  'dipertahankan', 'Dilaporkan 2 pengguna: dinilai menyerang.', DATE_SUB(NOW(), INTERVAL 5 DAY), 1),
 ('Nanda_S',       'Cari kamus Arab-Indonesia',        'Untuk belajar mandiri.',                     'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 4 DAY),  1),
@@ -241,6 +227,7 @@ INSERT INTO forum_post (username, judul, isi, status, alasan, dimoderasi_at, dim
 ('Maya_Reader',   'Buku Tere Liye bekas',             'Cari yang masih mulus.',                     'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 2 DAY),  1),
 ('Bima_Antik',    'Peta Malang tahun 1930',           'Ada reproduksi peta lama?',                  'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 1 DAY),  1);
 
+*/
 INSERT INTO pengaturan (id, nama_website, headline, deskripsi, whatsapp, email) VALUES
 (1,
  'Pasar Buku Wilis - Malang',

@@ -123,14 +123,7 @@ export const seed = (): AppState => ({
       ['Si Buta dari Gua Hantu', 'Ganesh T.H.', 'Komik', 'C-03', 5]
     ] as const
   ).map((a, i) => ({ id: i + 1, j: a[0], p: a[1], c: a[2], k: a[3], st: a[4] })),
-  post: (
-    [
-      [1, 'Rina Dewi', 'Request: "Sejarah Malang Tempo Doeloe"', 'Ada yang punya cetakan lama? Siap beli di kios mana pun.', 'pending', 'Permintaan buku baru dari pengunjung.'],
-      [2, 'Budi_Kolektor', 'Jual komik Tintin edisi 1970', 'Menawarkan transaksi langsung di luar pasar.', 'pending', 'Perlu dicek: ajakan transaksi di luar kios.'],
-      [3, 'Anonim88', 'Promo judi online!!', 'Klik link ini untuk bonus new member.', 'laporan', 'Dilaporkan 5 pengguna: spam & konten tidak pantas.'],
-      [4, 'Sari Mahasiswi', 'Cari Kitab Fiqih untuk skripsi', 'Ada yang jual Fiqih Sunnah lengkap?', 'pending', 'Permintaan buku baru dari pengunjung.']
-    ] as const
-  ).map(a => ({ id: a[0], u: a[1], j: a[2], i: a[3], s: a[4] as any, w: a[5] })),
+  post: [],
   set: {
     nama: 'Pasar Buku Wilis - Malang',
     head: 'Temukan Harta Karun Pustaka Nusantara',
@@ -138,7 +131,7 @@ export const seed = (): AppState => ({
     wa: '+62 812-3456-7890',
     em: 'info@pasarbukuwilis.id'
   },
-  done: 12,
+  done: 0,
   upd: ''
 });
 
@@ -151,6 +144,7 @@ export function loadState(): AppState {
         const nomorDummy = new Set(['B-01', 'B-02', 'B-03', 'B-04']);
         const cleaned = {
           ...saved,
+          post: [],
           kios: Array.isArray(saved.kios) ? saved.kios.filter((k: KiosItem) => !nomorDummy.has(k.id)) : [],
           buku: Array.isArray(saved.buku) ? saved.buku.filter((b: { k?: string }) => !nomorDummy.has(b.k ?? '')) : [],
         };

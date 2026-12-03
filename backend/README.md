@@ -43,6 +43,7 @@ Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
 ### Forum diskusi pengunjung
 
 Jalankan `database/migrations/008_forum_pengunjung.sql` sekali pada database Railway setelah migrasi forum dan akun pengunjung tersedia.
+Untuk menghapus topik demo lama dari database yang sudah terisi, jalankan `database/migrations/009_remove_forum_demo_topics.sql` sekali setelah migrasi 008.
 Endpoint `GET /api/pengunjung/forum` menampilkan topik yang tayang.
 Topik baru dari aplikasi pengunjung langsung tayang lewat `POST /api/pengunjung/forum`; balasan bisa langsung dikirim lewat
 `POST /api/pengunjung/forum/:id/balasan`. Admin dapat melihat semua postingan di halaman Forum Diskusi dan menghapus konten yang tidak sesuai.
