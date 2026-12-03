@@ -6,19 +6,20 @@ import Stat from '@/components/common/Stat';
 import ForumList from '@/components/moderasi/ForumList';
 
 export default function Moderasi() {
-  const { posts, waitingCount, reportedCount, doneCount, approvePost, deletePost } = useModerasi();
+  const { posts, waitingCount, reportedCount, publishedCount, deletePost, error } = useModerasi();
 
   return (
     <>
       <section className="stats c3">
-        <Stat label="Menunggu Moderasi" value={waitingCount} sub="Postingan" />
+        <Stat label="Postingan Lama" value={waitingCount} sub="Perlu ditinjau" />
         <Stat label="Dilaporkan" value={reportedCount} sub="Postingan" tone="r" />
-        <Stat label="Sudah Dimoderasi" value={doneCount} sub="Total" />
+        <Stat label="Tayang" value={publishedCount} sub="Postingan" />
       </section>
+
+      {error && <section className="card" style={{ padding: 16, color: 'var(--red)' }}>{error}</section>}
 
       <ForumList
         posts={posts}
-        onApprove={approvePost}
         onDelete={deletePost}
       />
     </>

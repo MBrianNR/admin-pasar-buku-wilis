@@ -43,8 +43,7 @@ export default function DashboardStats({
         label="Diskusi & Request"
         value={postCount}
         sub="Thread Baru"
-        foot={`${postCount} perlu moderasi`}
-        tone="r"
+        foot={`${postCount} postingan di forum`}
       />
     </section>
   );

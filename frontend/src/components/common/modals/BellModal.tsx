@@ -21,9 +21,9 @@ export function BellModal({ onClose }: BellModalProps) {
         </a>
       </p>
       <p style={{ marginTop: 8 }}>
-        • {data.post.length} postingan forum perlu moderasi —{' '}
+        • {data.post.length} postingan forum —{' '}
         <a className="ln" onClick={() => goTo('moderasi')}>
-          Tinjau
+          Lihat
         </a>
       </p>
     </InfoModal>

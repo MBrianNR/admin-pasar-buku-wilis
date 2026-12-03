@@ -2,26 +2,21 @@ import { apiRequest } from './api';
 import { ForumPostItem } from '@/types';
 
 export const forumService = {
-  /**
-   * Ambil daftar postingan forum moderasi
-   */
-  async getPosts(): Promise<ForumPostItem[]> {
-    return apiRequest<ForumPostItem[]>('/api/forum');
+  /** Ambil daftar postingan forum beserta statusnya. */
+  async getPosts(status?: string): Promise<ForumPostItem[]> {
+    const result = await apiRequest<any[]>(`/api/forum${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+    return result.map(post => ({
+      id: Number(post.id),
+      u: String(post.username ?? 'Pengunjung'),
+      j: String(post.judul ?? ''),
+      i: String(post.isi ?? ''),
+      s: post.status,
+      w: String(post.alasan ?? '')
+    }));
   },
 
-  /**
-   * Setujui postingan forum
-   */
-  async approvePost(id: number | string): Promise<ForumPostItem> {
-    return apiRequest<ForumPostItem>(`/api/forum/${encodeURIComponent(id)}/approve`, {
-      method: 'PATCH'
-    });
-  },
-
-  /**
-   * Hapus / tolak postingan forum
-   */
-  async deletePost(id: number | string): Promise<{ success: boolean; message?: string }> {
+  /** Tandai postingan sebagai dihapus. */
+  async deletePost(id: number | string): Promise<unknown> {
     return apiRequest(`/api/forum/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });

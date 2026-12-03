@@ -18,7 +18,7 @@ export default function DashboardTabs({ pendingCount, onNavigate }: DashboardTab
       </button>
       <button onClick={() => onNavigate('denah')}>Denah Lorong Tematik (Map)</button>
       <button onClick={() => onNavigate('katalog')}>Koleksi Buku Unggulan</button>
-      <button onClick={() => onNavigate('moderasi')}>Moderasi Forum Pencarian</button>
+      <button onClick={() => onNavigate('moderasi')}>Forum Diskusi Pengunjung</button>
     </div>
   );
 }
