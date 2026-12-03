@@ -111,18 +111,33 @@ export const buatBalasanTopikPengunjung = async (req: Request, res: Response): P
              FROM forum_balasan b JOIN pengguna u ON u.id = b.pengunjung_id WHERE b.id = ? LIMIT 1`,
             [result.insertId]
         );
-        const reply = rows[0];
-        const pemilikTopik = Number(post.pengunjung_id);
-        if (pemilikTopik > 0 && pemilikTopik !== visitorId) {
-            await kirimNotifikasiKePengguna([pemilikTopik], {
-                judul: `${String(reply?.username ?? 'Pengguna')} membalas topikmu`,
-                isi,
-                data: { tipe: 'forum', id: String(postId) },
-                tag: `forum_${postId}`,
-            });
-        }
-        res.status(201).json({ success: true, data: { balasan: reply } });
+        await notifikasiBalasanForum(postId, visitorId, isi, String(rows[0]?.username ?? ''), String(post.judul ?? ''));
+        res.status(201).json({ success: true, data: { balasan: rows[0] } });
     } catch (error) {
         serverError(res, error, 'Balasan forum gagal dikirim.');
+    }
+};
+
+// Push ke pemilik topik dan peserta lain yang pernah membalas (kecuali penulis balasan).
+// Kontrak dengan aplikasi: data { tipe: 'forum_balasan', topik_id }, channel 'forum_balasan_v2'.
+const notifikasiBalasanForum = async (postId: number, penulisId: number, isi: string, namaPenulis: string, judulTopik: string): Promise<void> => {
+    try {
+        const [pemilik] = await db.query<ForumRow[]>('SELECT pengunjung_id FROM forum_post WHERE id = ? LIMIT 1', [postId]);
+        const [peserta] = await db.query<ForumRow[]>('SELECT DISTINCT pengunjung_id FROM forum_balasan WHERE forum_post_id = ?', [postId]);
+        const penerima = [pemilik[0]?.pengunjung_id, ...peserta.map(r => r.pengunjung_id)]
+            .map(Number)
+            .filter(id => Number.isInteger(id) && id > 0 && id !== penulisId);
+        if (penerima.length === 0) return;
+        const ringkas = isi.length > 140 ? `${isi.slice(0, 137)}...` : isi;
+        await kirimNotifikasiKePengguna(penerima, {
+            judul: judulTopik ? `Balasan baru: ${judulTopik}`.slice(0, 80) : 'Balasan baru di forum',
+            isi: namaPenulis ? `${namaPenulis}: ${ringkas}` : ringkas,
+            data: { tipe: 'forum_balasan', topik_id: String(postId), id: String(postId) },
+            tag: `forum_${postId}`,
+            channelId: 'forum_balasan_v2',
+        });
+    } catch (error) {
+        // Balasan sudah tersimpan; notifikasi gagal tidak boleh membuat request gagal.
+        console.error('Notifikasi balasan forum gagal:', error);
     }
 };
