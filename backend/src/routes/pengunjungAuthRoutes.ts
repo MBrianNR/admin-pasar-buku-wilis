@@ -5,6 +5,8 @@ import { optionalPengunjungToken, verifyPengunjungToken } from '../middlewares/p
 import { daftarPesanChat, daftarPercakapanChat, kirimPesanChat, mulaiPercakapanChat, rekomendasiBukuChat } from '../controllers/chatPengunjungController.js';
 import { hapusFcmToken, simpanFcmToken } from '../controllers/fcmTokenController.js';
 import { buatBalasanTopikPengunjung, buatTopikPengunjung, daftarBalasanTopikPengunjung, daftarTopikPengunjung } from '../controllers/forumPengunjungController.js';
+import { createBukuPengunjung } from '../controllers/bukuController.js';
+import { validateBuku } from '../middlewares/validator.js';
 
 const router = Router();
 
@@ -16,6 +18,7 @@ router.get('/denah', denahPengunjung);
 router.put('/profile/photo', verifyPengunjungToken, simpanFotoProfilPengunjung);
 router.get('/toko', verifyPengunjungToken, tokoPengunjung);
 router.post('/toko', verifyPengunjungToken, validatePengajuanToko, ajukanTokoPengunjung);
+router.post('/toko/buku', verifyPengunjungToken, validateBuku, createBukuPengunjung);
 router.get('/forum', optionalPengunjungToken, daftarTopikPengunjung);
 router.post('/forum', verifyPengunjungToken, buatTopikPengunjung);
 router.get('/forum/:id/balasan', optionalPengunjungToken, daftarBalasanTopikPengunjung);

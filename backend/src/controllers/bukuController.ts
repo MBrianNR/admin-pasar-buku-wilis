@@ -60,6 +60,33 @@ export const createBuku = async (req: Request, res: Response): Promise<void> => 
     }
 };
 
+// Pemilik kios hanya boleh menerbitkan buku ke kios yang terhubung ke akunnya.
+export const createBukuPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const penggunaId = Number(res.locals.pengunjungId);
+    const data = req.body as BukuInput;
+
+    try {
+        const kios = await KiosModel.findByPenggunaId(penggunaId);
+        if (!kios) {
+            res.status(403).json({ success: false, message: 'Akun ini belum memiliki kios.' });
+            return;
+        }
+        if (kios.status === 'pending') {
+            res.status(403).json({ success: false, message: 'Pengajuan kios masih menunggu verifikasi.' });
+            return;
+        }
+
+        const id = await BukuModel.create({ ...data, kios_id: kios.id });
+        res.status(201).json({
+            success: true,
+            message: 'Buku berhasil diterbitkan ke katalog.',
+            data: await BukuModel.findById(id)
+        });
+    } catch (error) {
+        serverError(res, error, 'Gagal menambahkan buku.');
+    }
+};
+
 export const updateBuku = async (req: Request, res: Response): Promise<void> => {
     const id = Number(req.params.id);
     const data = req.body as Partial<BukuInput>;
