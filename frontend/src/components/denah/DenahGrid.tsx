@@ -46,13 +46,13 @@ export default function DenahGrid({
 }: DenahGridProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const [scale, setScale] = useState(0.65);
+  const [scale, setScale] = useState(0.12);
   const [offset, setOffset] = useState({ x: 0, y: 30 });
 
   useEffect(() => {
     const node = viewport.current;
     if (!node) return;
-    setScale(Math.min(1, node.clientWidth / 1360, node.clientHeight / 224));
+    setScale(Math.min(1, node.clientWidth / 2720, node.clientHeight / 448));
     setOffset({ x: 0, y: 18 });
   }, []);
 
@@ -73,18 +73,35 @@ export default function DenahGrid({
   };
 
   const onPointerUp = () => { dragStart.current = null; };
-  const zoomBy = (delta: number) => setScale(value => Math.min(2.5, Math.max(0.2, value + delta)));
+  const zoomBy = (delta: number) => setScale(value => Math.min(2.5, Math.max(0.08, value + delta)));
   const fitMap = () => {
     const node = viewport.current;
     if (!node) return;
-    setScale(Math.min(1, node.clientWidth / 1360, node.clientHeight / 224));
+    setScale(Math.min(1, node.clientWidth / 2720, node.clientHeight / 448));
     setOffset({ x: 0, y: 18 });
   };
 
   const renderSlot = (slot: SlotPosition) => {
     const kios = allKios.find(item => item.id === slot.id);
     const selected = slot.id === selectedSlot;
-    const color = selected ? '#08749b' : 'transparent';
+    const color = selected
+      ? '#08749b'
+      : !kios
+        ? '#d9f4e9'
+        : kios.s === 'pending'
+          ? '#fff4d6'
+          : kios.s === 'tutup'
+            ? '#e2e8f0'
+            : '#fff';
+    const textColor = selected
+      ? '#fff'
+      : !kios
+        ? '#14795f'
+        : kios.s === 'pending'
+          ? '#9a6700'
+          : kios.s === 'tutup'
+            ? '#64748b'
+            : '#172033';
     return (
       <button
         key={slot.id}
@@ -93,14 +110,18 @@ export default function DenahGrid({
         aria-label={`${slot.id}, ${kios?.n || 'tersedia'}`}
         onClick={() => onSelectSlot(slot.id)}
         style={{
-          position: 'absolute', left: slot.x, top: slot.y, width: slot.w, height: slot.h,
-          padding: 0, border: selected ? '2px solid #075985' : 'none',
-          background: color, color: selected ? '#fff' : 'transparent',
+          position: 'absolute', left: slot.x * 2, top: slot.y * 2, width: slot.w * 2, height: slot.h * 2,
+          padding: 4, border: selected ? '2px solid #075985' : `1px solid ${!kios ? '#21876b' : kios.s === 'pending' ? '#d99b1d' : kios.s === 'tutup' ? '#cbd5e1' : '#b9dceb'}`,
+          background: color, color: textColor,
           font: '600 10px var(--font-mono)', cursor: 'pointer',
-          display: 'grid', placeItems: 'center', borderRadius: 2,
+          display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2,
+          borderRadius: 8, overflow: 'hidden',
         }}
       >
-        {slot.id}
+        <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.1 }}>{slot.id}</span>
+        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: '500 9px var(--font-jakarta)' }}>
+          {kios?.n || 'Tersedia'}
+        </span>
       </button>
     );
   };
@@ -135,7 +156,9 @@ export default function DenahGrid({
         }}
       >
         <div className="denah-canvas" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
-          <img src="/images/denah-pasar-wilis.png" alt="Denah Pasar Buku Wilis" draggable={false} />
+          <div className="map-facility" style={{ left: 240, top: 60, width: 60, height: 60 }}>Toilet</div>
+          <div className="map-facility" style={{ left: 300, top: 60, width: 60, height: 60 }}>Toilet</div>
+          <div className="map-facility" style={{ left: 10, top: 180, width: 80, height: 60 }}>Musholla</div>
           {SPOTS.map(renderSlot)}
         </div>
       </div>

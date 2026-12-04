@@ -624,7 +624,7 @@ th.r {
   margin: 16px 0;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #050505;
+  background: #f0f9ff;
   touch-action: none;
   user-select: none;
   cursor: grab;
@@ -638,17 +638,22 @@ th.r {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1360px;
-  height: 224px;
+  width: 2720px;
+  height: 448px;
   transform-origin: top left;
 }
 
-.denah-canvas img {
+.map-facility {
   position: absolute;
-  inset: 0;
-  width: 1360px;
-  height: 224px;
-  pointer-events: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mut);
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .denah-dot {
