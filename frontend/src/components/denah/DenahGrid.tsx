@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { KiosItem } from '@/types';
 
@@ -49,6 +49,13 @@ export default function DenahGrid({
   const [scale, setScale] = useState(0.65);
   const [offset, setOffset] = useState({ x: 0, y: 30 });
 
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    setScale(Math.min(1, node.clientWidth / 1360, node.clientHeight / 224));
+    setOffset({ x: 0, y: 18 });
+  }, []);
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button')) return;
     const node = viewport.current;
@@ -77,15 +84,7 @@ export default function DenahGrid({
   const renderSlot = (slot: SlotPosition) => {
     const kios = allKios.find(item => item.id === slot.id);
     const selected = slot.id === selectedSlot;
-    const color = selected
-      ? '#08749b'
-      : kios?.s === 'pending'
-        ? 'rgba(245, 158, 11, .30)'
-        : kios?.s === 'tutup'
-          ? 'rgba(100, 116, 139, .26)'
-          : kios
-            ? 'rgba(16, 185, 129, .22)'
-            : 'rgba(16, 185, 129, .10)';
+    const color = selected ? '#08749b' : 'transparent';
     return (
       <button
         key={slot.id}
@@ -143,8 +142,8 @@ export default function DenahGrid({
 
       <div className="leg">
         <span><i className="denah-dot selected" /> Kios Terpilih ({selectedSlot})</span>
-        <span><i className="denah-dot occupied" /> Terdaftar ({kiosInView.length})</span>
-        <span><i className="denah-dot available" /> Tersedia ({emptyCount} dari {ids.length})</span>
+        <span>Pilih petak untuk melihat status dan informasi kios.</span>
+        <span>{kiosInView.length} terdaftar · {emptyCount} tersedia</span>
       </div>
     </section>
   );
