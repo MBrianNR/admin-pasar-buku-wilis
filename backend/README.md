@@ -9,8 +9,12 @@ Butuh Node.js 20+ dan MySQL/MariaDB (XAMPP juga bisa).
 
 ```bash
 npm install
-cp .env.example .env        # lalu isi DB_* dan JWT_SECRET
+cp .env.example .env        # lalu isi DB_*, JWT_SECRET, dan GEMINI_API_KEY
 ```
+
+Asisten rekomendasi buku menggunakan Gemini API. Buat API key di Google AI Studio,
+lalu simpan sebagai `GEMINI_API_KEY` pada environment backend (jangan masukkan ke aplikasi Flutter).
+Model default adalah `gemini-3.5-flash-lite`; ubah `GEMINI_MODEL` jika ingin memakai model lain yang aktif.
 
 ## 2. Import database
 

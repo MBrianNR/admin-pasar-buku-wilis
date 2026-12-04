@@ -80,6 +80,31 @@ const parseJsonArray = (value: unknown): string[] => {
 };
 
 export const BukuModel = {
+    async katalogRekomendasi(): Promise<Array<Pick<Buku, 'judul' | 'penulis' | 'kategori' | 'kios_id' | 'kios_nama' | 'stok' | 'harga' | 'deskripsi'>>> {
+        const [rows] = await db.query<Array<RowDataPacket & {
+            judul: string; penulis: string; kategori: string; kios_id: string;
+            kios_nama: string; stok: number; harga: number; deskripsi: string | null;
+        }>>(
+            `SELECT b.judul, b.penulis, s.nama AS kategori, b.kios_id, k.nama AS kios_nama,
+                    b.stok, b.harga, b.deskripsi
+             FROM buku b
+             JOIN spesialisasi s ON s.id = b.spesialisasi_id
+             JOIN kios k ON k.id = b.kios_id
+             WHERE b.stok > 0 AND k.status IN ('buka', 'tutup')
+             ORDER BY b.id DESC LIMIT 80`
+        );
+        return rows.map(row => ({
+            judul: row.judul,
+            penulis: row.penulis,
+            kategori: row.kategori,
+            kios_id: row.kios_id,
+            kios_nama: row.kios_nama,
+            stok: Number(row.stok),
+            harga: Number(row.harga),
+            deskripsi: row.deskripsi
+        }));
+    },
+
     async findAll(q: string, limit: number, offset: number): Promise<Buku[]> {
         const where = q ? `WHERE ${SEARCH}` : '';
         const params: (string | number)[] = q ? [`%${escapeLike(q)}%`] : [];
