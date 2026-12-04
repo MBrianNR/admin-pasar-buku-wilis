@@ -91,7 +91,6 @@ export default function AppProvider({ children }: AppProviderProps) {
   const [filter, setFilter] = useState<string>('all'); // filter status kios (halaman Toko)
   const [block, setBlock] = useState<string>('all'); // filter blok (Dashboard)
   const [page, setPage] = useState<number>(1); // halaman tabel
-  const [tab, setTab] = useState<string>('A'); // tab blok di Denah
   const [selected, setSel] = useState<string>('A-04'); // slot keempat pada denah
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toastMsg, setToastMsg] = useState<string>('');
@@ -368,7 +367,6 @@ export default function AppProvider({ children }: AppProviderProps) {
     filter,
     block,
     page,
-    tab,
     selected,
     filteredKios,
     searchRef,
@@ -376,7 +374,6 @@ export default function AppProvider({ children }: AppProviderProps) {
     modal,
     kiosName,
     setPage,
-    setTab,
     setSel,
     changeQuery,
     changeFilter,

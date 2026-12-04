@@ -23,7 +23,6 @@ export interface AppContextValue {
   filter: string;
   block: string;
   page: number;
-  tab: string;
   selected: string;
   filteredKios: KiosItem[];
   searchRef: RefObject<HTMLInputElement | null>;
@@ -31,7 +30,6 @@ export interface AppContextValue {
   modal: ModalState | null;
   kiosName: (id: string) => string;
   setPage: (page: number) => void;
-  setTab: (tab: string) => void;
   setSel: (selected: string) => void;
   changeQuery: (query: string) => void;
   changeFilter: (filter: string) => void;

@@ -2,18 +2,14 @@
 
 import React, { useEffect } from 'react';
 import { useDenah } from '@/hooks/useDenah';
-import { BLOCK_OPTIONS } from '@/lib/data';
 import Stat from '@/components/common/Stat';
 import DenahGrid from '@/components/denah/DenahGrid';
 import DenahDetailSide from '@/components/denah/DenahDetailSide';
 
 export default function Denah() {
   const {
-    tab,
-    setTab,
     selected,
     setSel,
-    rows,
     ids,
     kiosInView,
     openCount,
@@ -24,7 +20,7 @@ export default function Denah() {
     openProfileCatalog
   } = useDenah();
 
-  // Kalau kios terpilih tidak ada di tab ini, pilih kotak pertama
+  // Pastikan nomor kios terpilih ada pada denah terbaru.
   const sel = ids.includes(selected) ? selected : ids[0];
   useEffect(() => {
     if (sel !== selected) setSel(sel);
@@ -34,18 +30,6 @@ export default function Denah() {
 
   return (
     <>
-      <div className="tabs" style={{ gap: 6 }}>
-        {BLOCK_OPTIONS.map(([value, label]) => (
-          <button
-            key={value}
-            className={tab === value ? 'on' : ''}
-            onClick={() => setTab(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
       <section className="stats">
         <Stat label="Total Kapasitas Kios" value={`${ids.length} Kios`} />
         <Stat label="Kios Aktif / Terbuka" value={`${openCount} Kios`} />
@@ -58,8 +42,7 @@ export default function Denah() {
 
       <div className="grid2">
         <DenahGrid
-          tab={tab}
-          rows={rows}
+          ids={ids}
           allKios={allKios}
           selectedSlot={sel}
           onSelectSlot={setSel}

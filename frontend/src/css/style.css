@@ -616,6 +616,54 @@ th.r {
   margin: 16px 0;
 }
 
+.denah-viewport {
+  height: 280px;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #050505;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.denah-viewport:active {
+  cursor: grabbing;
+}
+
+.denah-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1360px;
+  height: 224px;
+  transform-origin: top left;
+}
+
+.denah-canvas img {
+  position: absolute;
+  inset: 0;
+  width: 1360px;
+  height: 224px;
+  pointer-events: none;
+}
+
+.denah-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.denah-dot.selected { background: #08749b; }
+.denah-dot.occupied { background: #10b981; }
+.denah-dot.available { background: #d1fae5; border: 1px solid #10b981; }
+
 .row4 {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
