@@ -185,8 +185,11 @@ export default function DenahGrid({
 
       <div className="leg">
         <span><i className="denah-dot selected" /> Kios Terpilih ({selectedSlot})</span>
+        <span><i className="denah-dot open" /> Kios Buka</span>
+        <span><i className="denah-dot available" /> Stan Tersedia</span>
+        <span><i className="denah-dot closed" /> Tutup / Tutup sementara</span>
         <span>Pilih petak untuk melihat status dan informasi kios.</span>
-        <span>{kiosInView.length} terdaftar · {emptyCount} tersedia</span>
+        <span className="denah-count">{kiosInView.length} terdaftar · {emptyCount} tersedia</span>
       </div>
     </section>
   );

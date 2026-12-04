@@ -668,6 +668,8 @@ th.r {
 .denah-dot.selected { background: #08749b; }
 .denah-dot.occupied { background: #10b981; }
 .denah-dot.available { background: #d1fae5; border: 1px solid #10b981; }
+.denah-dot.open { background: #fff; border: 1px solid #b9dceb; }
+.denah-dot.closed { background: #e2e8f0; border: 1px solid #cbd5e1; }
 
 .row4 {
   display: grid;
@@ -740,11 +742,16 @@ th.r {
 
 .leg {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 22px;
   font-size: 12px;
   border-top: 1px solid var(--line);
   padding-top: 14px;
 }
+
+.leg > span { display: inline-flex; align-items: center; }
+.leg .denah-count { margin-left: auto; }
 
 .dt {
   padding: 20px;
