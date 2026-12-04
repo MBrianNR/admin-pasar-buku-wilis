@@ -63,7 +63,7 @@ interface KiosRow extends RowDataPacket {
     whatsapp: string;
     email: string;
     status: StatusKios;
-    status_operasional: StatusOperasionalToko;
+    status_operasional?: StatusOperasionalToko;
     jumlah_judul: number;
     tanggal_daftar: string;
     spesialisasi: string | null; // gabungan nama spesialisasi dipisah "|"
@@ -92,7 +92,7 @@ const toKios = (r: KiosRow): Kios => ({
     email: r.email,
     spesialisasi: r.spesialisasi ? r.spesialisasi.split('|') : [],
     status: r.status,
-    status_operasional: r.status_operasional,
+    status_operasional: r.status_operasional ?? (r.status === 'tutup' ? 'tutup_sementara' : 'buka'),
     jumlah_judul: Number(r.jumlah_judul),
     tanggal_daftar: r.tanggal_daftar,
     pengguna_id: r.pengguna_id == null ? null : Number(r.pengguna_id),
@@ -102,6 +102,20 @@ const toKios = (r: KiosRow): Kios => ({
     dokumen_identitas_file_key: r.dokumen_identitas_file_key || null,
     email_pemohon: r.email_pemohon || null
 });
+
+const queryKiosRows = async <T extends RowDataPacket[]>(sql: string, values: any[] = []): Promise<T> => {
+    try {
+        const [rows] = await db.query<T>(sql, values);
+        return rows;
+    } catch (error) {
+        const dbError = error as { code?: string; message?: string; sqlMessage?: string };
+        const message = dbError.sqlMessage ?? dbError.message ?? '';
+        if (dbError.code !== 'ER_BAD_FIELD_ERROR' || !message.includes('status_operasional')) throw error;
+        const legacySql = sql.replace(/k\.status_operasional,\s*/g, '');
+        const [rows] = await db.query<T>(legacySql, values);
+        return rows;
+    }
+};
 
 const buildWhere = (f: KiosFilter): { sql: string; params: string[] } => {
     const conditions: string[] = [];
@@ -147,7 +161,7 @@ export const KiosModel = {
             params.push(opts.limit, opts.offset ?? 0);
         }
 
-        const [rows] = await db.query<KiosRow[]>(
+        const rows = await queryKiosRows<KiosRow[]>(
             `${SELECT_KIOS} ${where.sql} GROUP BY k.id ORDER BY ${order}${paging}`,
             params
         );
@@ -174,17 +188,17 @@ export const KiosModel = {
     },
 
     async findById(id: string): Promise<Kios | null> {
-        const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.id = ? GROUP BY k.id`, [id]);
+        const rows = await queryKiosRows<KiosRow[]>(`${SELECT_KIOS} WHERE k.id = ? GROUP BY k.id`, [id]);
         return rows[0] ? toKios(rows[0]) : null;
     },
 
     async findByPenggunaId(userId: number): Promise<Kios | null> {
-        const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.pengguna_id = ? GROUP BY k.id LIMIT 1`, [userId]);
+        const rows = await queryKiosRows<KiosRow[]>(`${SELECT_KIOS} WHERE k.pengguna_id = ? GROUP BY k.id LIMIT 1`, [userId]);
         return rows[0] ? toKios(rows[0]) : null;
     },
 
     async findForDenah(): Promise<KiosDenah[]> {
-        const [rows] = await db.query<RowDataPacket[]>(
+        const rows = await queryKiosRows<RowDataPacket[]>(
             `SELECT k.id,
                     CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
                     CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
@@ -200,7 +214,8 @@ export const KiosModel = {
             nama: String(row.nama),
             pemilik: String(row.pemilik),
             status: row.status as StatusKios,
-            status_operasional: row.status_operasional as StatusOperasionalToko,
+            status_operasional: row.status_operasional as StatusOperasionalToko | undefined ??
+                (row.status === 'tutup' ? 'tutup_sementara' : 'buka'),
             jumlah_judul: Number(row.jumlah_judul ?? 0),
             spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
         }));
@@ -225,7 +240,7 @@ export const KiosModel = {
 
     async findByIds(ids: string[]): Promise<Kios[]> {
         if (ids.length === 0) return [];
-        const [rows] = await db.query<KiosRow[]>(`${SELECT_KIOS} WHERE k.id IN (?) GROUP BY k.id ORDER BY k.id`, [ids]);
+        const rows = await queryKiosRows<KiosRow[]>(`${SELECT_KIOS} WHERE k.id IN (?) GROUP BY k.id ORDER BY k.id`, [ids]);
         return rows.map(toKios);
     },
 
