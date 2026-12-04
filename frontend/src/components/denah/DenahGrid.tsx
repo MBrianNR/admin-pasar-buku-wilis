@@ -136,7 +136,7 @@ export default function DenahGrid({
       >
         <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.1 }}>{slot.id}</span>
         <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: '500 9px var(--font-jakarta)' }}>{kios?.n || 'Tersedia'}</span>
-        {selected && (
+        {selected && kios?.s !== 'pending' && (
           <span style={{ position: 'absolute', top: -9, right: 0, display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 14, background: '#ffc928', color: '#172033', padding: '3px 7px', font: '800 8px var(--font-jakarta)', whiteSpace: 'nowrap', boxShadow: '0 1px 3px rgba(15,23,42,.2)' }}>
             <span style={{ width: 7, height: 7, flex: '0 0 7px', borderRadius: '50%', background: warnaTitik }} />
             {labelStatus}
