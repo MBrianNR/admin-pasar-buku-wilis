@@ -87,6 +87,49 @@ export const createBukuPengunjung = async (req: Request, res: Response): Promise
     }
 };
 
+export const updateBukuPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const penggunaId = Number(res.locals.pengunjungId);
+    const bukuId = Number(req.params.id);
+    const data = req.body as Partial<BukuInput>;
+    try {
+        const kios = await KiosModel.findByPenggunaId(penggunaId);
+        if (!kios || kios.status === 'pending') {
+            res.status(403).json({ success: false, message: 'Kios belum dapat mengelola katalog.' });
+            return;
+        }
+        const buku = await BukuModel.findById(bukuId);
+        if (!buku || buku.kios_id !== kios.id) {
+            res.status(404).json({ success: false, message: 'Buku tidak ditemukan di kios Anda.' });
+            return;
+        }
+        await BukuModel.update(bukuId, { ...data, kios_id: kios.id });
+        res.status(200).json({ success: true, message: 'Buku berhasil diperbarui.', data: await BukuModel.findById(bukuId) });
+    } catch (error) {
+        serverError(res, error, 'Gagal memperbarui buku.');
+    }
+};
+
+export const deleteBukuPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const penggunaId = Number(res.locals.pengunjungId);
+    const bukuId = Number(req.params.id);
+    try {
+        const kios = await KiosModel.findByPenggunaId(penggunaId);
+        if (!kios || kios.status === 'pending') {
+            res.status(403).json({ success: false, message: 'Kios belum dapat mengelola katalog.' });
+            return;
+        }
+        const buku = await BukuModel.findById(bukuId);
+        if (!buku || buku.kios_id !== kios.id) {
+            res.status(404).json({ success: false, message: 'Buku tidak ditemukan di kios Anda.' });
+            return;
+        }
+        await BukuModel.remove(bukuId);
+        res.status(200).json({ success: true, message: 'Buku berhasil dihapus.' });
+    } catch (error) {
+        serverError(res, error, 'Gagal menghapus buku.');
+    }
+};
+
 export const updateBuku = async (req: Request, res: Response): Promise<void> => {
     const id = Number(req.params.id);
     const data = req.body as Partial<BukuInput>;
