@@ -105,10 +105,6 @@ const kios = (
 
 export const seed = (): AppState => ({
   kios: [
-    kios('A-01', 'Toko Surya', 'Hendra Surya', '0812-1100-0001', 'Buku Pelajaran', 'buka', 1280, '12 Jan 2024'),
-    kios('A-02', 'Pustaka Kumala', 'Ibu Kumala', '0812-1100-0002', 'Novel & Sastra', 'buka', 940, '03 Feb 2024'),
-    kios('A-03', 'Wilis Book', 'Pak Anton', '0812-1100-0003', 'Komik', 'buka', 1530, '19 Feb 2024'),
-    kios('A-04', 'Barokah', 'Bambang Soedjarwo', '0812-9876-5432', 'Buku Pelajaran|Agama & Kitab|Novel & Sastra', 'buka', 6450, '12 Jan 2024'),
     kios('C-03', 'Kios Wilis Antik 80', 'Cak Suroso', '0813-7761-0021', 'Komik', 'buka', 1120, '04 Mar 2023'),
     kios('A-12', 'Kios Pustaka Lawas', 'Pak Bambang Soedjarwo', '0812-3456-7890', 'Novel & Sastra', 'buka', 3200, '12 Jan 2024'),
     kios('B-07', 'Kios Sahabat Buku', 'Bu Hj. Siti Maryam', '0856-9922-1143', 'Buku Pelajaran', 'pending', 0, 'Kemarin'),
@@ -116,9 +112,6 @@ export const seed = (): AppState => ({
   ],
   buku: (
     [
-      ['Bumi Manusia', 'Pramoedya A. Toer', 'Novel & Sastra', 'A-02', 12],
-      ['Laskar Pelangi', 'Andrea Hirata', 'Novel & Sastra', 'A-02', 8],
-      ['Matematika SMA Kelas XII', 'Tim Erlangga', 'Buku Pelajaran', 'A-01', 25],
       ['Tafsir Al-Azhar', 'Buya Hamka', 'Agama & Kitab', 'B-19', 3],
       ['Si Buta dari Gua Hantu', 'Ganesh T.H.', 'Komik', 'C-03', 5]
     ] as const
@@ -141,7 +134,7 @@ export function loadState(): AppState {
     if (raw) {
       const saved = JSON.parse(raw);
       if (saved) {
-        const nomorDummy = new Set(['B-01', 'B-02', 'B-03', 'B-04']);
+        const nomorDummy = new Set(['A-01', 'A-02', 'A-03', 'A-04', 'B-01', 'B-02', 'B-03', 'B-04']);
         const cleaned = {
           ...saved,
           post: [],

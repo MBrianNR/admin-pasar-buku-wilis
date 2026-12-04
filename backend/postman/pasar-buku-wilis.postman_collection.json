@@ -814,12 +814,12 @@
           ]
         },
         {
-          "name": "Cari kios (q=barokah)",
+          "name": "Cari kios (q=antik)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/kios?q=barokah",
+              "raw": "{{base_url}}/kios?q=antik",
               "host": [
                 "{{base_url}}"
               ],
@@ -829,7 +829,7 @@
               "query": [
                 {
                   "key": "q",
-                  "value": "barokah"
+                  "value": "antik"
                 }
               ]
             }
@@ -843,7 +843,7 @@
                 "exec": [
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "const json = pm.response.json();",
-                  "pm.test('A-04 ditemukan', function () { pm.expect(json.data.map(function (k) { return k.id; })).to.include('A-04'); });"
+                  "pm.test('C-03 ditemukan', function () { pm.expect(json.data.map(function (k) { return k.id; })).to.include('C-03'); });"
                 ]
               }
             }
@@ -884,18 +884,18 @@
           ]
         },
         {
-          "name": "Detail kios A-04",
+        "name": "Detail kios C-03",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/kios/A-04",
+              "raw": "{{base_url}}/kios/C-03",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "kios",
-                "A-04"
+                "C-03"
               ]
             }
           },
@@ -908,7 +908,7 @@
                 "exec": [
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "const json = pm.response.json();",
-                  "pm.test('Barokah dengan 3 spesialisasi', function () { pm.expect(json.data.nama).to.eql('Barokah'); pm.expect(json.data.spesialisasi).to.have.lengthOf(3); });"
+                  "pm.test('Kios Wilis Antik 80 ditemukan', function () { pm.expect(json.data.nama).to.eql('Kios Wilis Antik 80'); });"
                 ]
               }
             }
@@ -1325,7 +1325,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": \"A-01\"\n}",
+              "raw": "{\n  \"id\": \"C-03\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2727,7 +2727,7 @@
                   "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
                   "const json = pm.response.json();",
                   "pm.test('8 slot, baris A & B', function () { pm.expect(json.data.slot).to.have.lengthOf(8); pm.expect(json.data.baris).to.eql(['A','B']); });",
-                  "pm.test('A-04 terisi oleh Barokah', function () { var s = json.data.slot.filter(function (x) { return x.id === 'A-04'; })[0]; pm.expect(s.terisi).to.eql(true); pm.expect(s.kios.nama).to.eql('Barokah'); });"
+                  "pm.test('A-04 tersedia', function () { var s = json.data.slot.filter(function (x) { return x.id === 'A-04'; })[0]; pm.expect(s.terisi).to.eql(false); pm.expect(s.kios).to.eql(null); });"
                 ]
               }
             }

@@ -92,7 +92,7 @@ export default function AppProvider({ children }: AppProviderProps) {
   const [block, setBlock] = useState<string>('all'); // filter blok (Dashboard)
   const [page, setPage] = useState<number>(1); // halaman tabel
   const [tab, setTab] = useState<string>('A'); // tab blok di Denah
-  const [selected, setSel] = useState<string>('A-04'); // kios terpilih di Denah
+  const [selected, setSel] = useState<string>('A-04'); // slot keempat pada denah
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toastMsg, setToastMsg] = useState<string>('');
   const [nextNav, setNextNav] = useState<NextNav>(NO_NAV);

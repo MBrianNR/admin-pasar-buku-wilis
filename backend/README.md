@@ -23,8 +23,8 @@ Nyalakan MySQL, lalu pilih salah satu cara:
 - **phpMyAdmin:** tab *Import* -> pilih `database/pasar_buku_wilis.sql` -> *Go*
 - **Terminal:** `mysql -u root -p < database/pasar_buku_wilis.sql`
 
-File ini membuat database `pasar_buku_wilis`, semua tabel, dan data awal yang sama dengan data contoh di frontend
-(11 kios, 6 buku, 4 postingan antrean + 12 riwayat moderasi, pengaturan website).
+File ini membuat database `pasar_buku_wilis`, semua tabel, dan data awal contoh
+(4 kios terdaftar, 3 buku, antrean moderasi, dan pengaturan website).
 Mengimpor ulang akan **menghapus** data lama di database itu.
 
 Akun admin awal: `adminwilis` / `Admin12345` (segera ganti kalau dipakai di luar tugas).
@@ -39,6 +39,10 @@ Jalankan migrasi `database/migrations/001_create_pengunjung.sql` sekali pada dat
 - `POST /api/pengunjung/login` — body: `email`, `password`; mengembalikan token sesi untuk akun pengunjung.
 
 Endpoint ini terpisah dari `/api/auth/*`, yang khusus untuk akun Admin Portal.
+Untuk melepaskan data kios contoh A-01 sampai A-04 dari database Railway yang sudah terisi,
+jalankan `database/migrations/011_release_dummy_kios_a.sql` sekali melalui query console Railway.
+Migrasi hanya menghapus kios contoh yang belum ditautkan ke akun pengguna; buku, spesialisasi,
+dan percakapan yang terkait ikut terhapus melalui relasi database.
 Backend menerima konfigurasi database dengan `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
 atau nama variabel MySQL Railway (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`).
 Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
@@ -119,7 +123,7 @@ Semua endpoint selain `register` dan `login` wajib memakai token. Prefix: `/api`
 | Dashboard | `GET /dashboard` | kartu statistik + teks hero |
 | Dashboard / Toko | `GET /kios` | query: `status` (buka/pending/tutup/all), `blok` (A/B/C/all), `q`, `page`, `limit`, `pendingFirst=true` |
 | Toko | `GET /kios/export` | CSV, filter sama dengan `GET /kios` |
-| Toko / Denah | `GET /kios/:id` | contoh `A-04` |
+| Toko / Denah | `GET /kios/:id` | contoh `C-03` |
 | Toko | `POST /kios` | `id`, `nama` wajib; `pemilik`, `whatsapp`, `email`, `spesialisasi[]`, `status` opsional |
 | Toko / Denah | `PUT /kios/:id` | field yang dikirim saja yang berubah; `id` boleh diganti (pindah nomor) |
 | Toko | `PATCH /kios/:id/approve` | kios `pending` -> `buka` |
