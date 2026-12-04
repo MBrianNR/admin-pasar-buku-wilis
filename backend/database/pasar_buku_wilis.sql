@@ -81,6 +81,7 @@ CREATE TABLE kios (
     email          VARCHAR(150) NOT NULL DEFAULT '',
     pengguna_id    INT UNSIGNED NULL,
     status         ENUM('buka', 'pending', 'tutup') NOT NULL DEFAULT 'buka',
+    status_operasional ENUM('buka', 'tutup_sementara', 'tutup') NOT NULL DEFAULT 'buka',
     jumlah_judul   INT UNSIGNED NOT NULL DEFAULT 0,          -- jumlah judul yang dimiliki kios (angka dari pedagang)
     tahun_berdiri  SMALLINT UNSIGNED NULL,
     jam_operasional VARCHAR(120) NULL,

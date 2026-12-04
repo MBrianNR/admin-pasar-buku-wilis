@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { ajukanTokoPengunjung, daftarPengunjung, denahPengunjung, masukGooglePengunjung, masukPengunjung, profilPengunjung, simpanFotoProfilPengunjung, tokoPengunjung } from '../controllers/pengunjungAuthController.js';
+import { ajukanTokoPengunjung, daftarPengunjung, denahPengunjung, masukGooglePengunjung, masukPengunjung, profilPengunjung, simpanFotoProfilPengunjung, tokoPengunjung, ubahStatusOperasionalToko } from '../controllers/pengunjungAuthController.js';
 import { validatePengajuanToko, validatePengunjungGoogle, validatePengunjungLogin, validatePengunjungRegister } from '../middlewares/pengunjungAuthValidator.js';
 import { optionalPengunjungToken, verifyPengunjungToken } from '../middlewares/pengunjungAuth.js';
 import { daftarPesanChat, daftarPercakapanChat, kirimPesanChat, mulaiPercakapanChat, rekomendasiBukuChat } from '../controllers/chatPengunjungController.js';
@@ -17,6 +17,7 @@ router.get('/profile', verifyPengunjungToken, profilPengunjung);
 router.get('/denah', denahPengunjung);
 router.put('/profile/photo', verifyPengunjungToken, simpanFotoProfilPengunjung);
 router.get('/toko', verifyPengunjungToken, tokoPengunjung);
+router.patch('/toko/status', verifyPengunjungToken, ubahStatusOperasionalToko);
 router.post('/toko', verifyPengunjungToken, validatePengajuanToko, ajukanTokoPengunjung);
 router.post('/toko/buku', verifyPengunjungToken, validateBuku, createBukuPengunjung);
 router.put('/toko/buku/:id', verifyPengunjungToken, validateNumericId, validateUpdateBuku, updateBukuPengunjung);

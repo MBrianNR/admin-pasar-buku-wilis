@@ -84,22 +84,34 @@ export default function DenahGrid({
   const renderSlot = (slot: SlotPosition) => {
     const kios = allKios.find(item => item.id === slot.id);
     const selected = slot.id === selectedSlot;
+    const labelStatus = !kios
+      ? 'Tersedia'
+      : kios.s === 'pending'
+        ? 'Menunggu'
+        : kios.status_operasional === 'tutup'
+          ? 'Tutup'
+          : kios.status_operasional === 'tutup_sementara'
+            ? 'Tutup sementara'
+            : 'Buka';
+    const warnaStatus = labelStatus === 'Buka' ? '#21876b' : labelStatus === 'Tersedia' ? '#21876b' : labelStatus === 'Menunggu' || labelStatus === 'Tutup sementara' ? '#9a6700' : '#64748b';
     const color = selected
       ? '#08749b'
       : !kios
         ? '#d9f4e9'
         : kios.s === 'pending'
           ? '#fff4d6'
-          : kios.s === 'tutup'
+          : labelStatus === 'Tutup'
             ? '#e2e8f0'
-            : '#fff';
+            : labelStatus === 'Tutup sementara'
+              ? '#fff4d6'
+              : '#fff';
     const textColor = selected
       ? '#fff'
       : !kios
         ? '#14795f'
         : kios.s === 'pending'
           ? '#9a6700'
-          : kios.s === 'tutup'
+          : labelStatus === 'Tutup'
             ? '#64748b'
             : '#172033';
     return (
@@ -119,9 +131,8 @@ export default function DenahGrid({
         }}
       >
         <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.1 }}>{slot.id}</span>
-        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: '500 9px var(--font-jakarta)' }}>
-          {kios?.n || 'Tersedia'}
-        </span>
+        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: '500 9px var(--font-jakarta)' }}>{kios?.n || 'Tersedia'}</span>
+        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', borderRadius: 10, background: selected ? 'rgba(255,255,255,.2)' : `${warnaStatus}20`, color: selected ? '#fff' : warnaStatus, padding: '1px 5px', font: '700 8px var(--font-jakarta)' }}>{labelStatus}</span>
       </button>
     );
   };

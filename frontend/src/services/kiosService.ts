@@ -17,6 +17,7 @@ interface ApiKios {
   email?: string;
   spesialisasi?: string[];
   status: string;
+  status_operasional?: 'buka' | 'tutup_sementara' | 'tutup';
   jumlah_judul?: number;
   tanggal_daftar?: string;
   pengguna_id?: number | null;
@@ -35,6 +36,7 @@ const fromApi = (kios: ApiKios): KiosItem => ({
   em: kios.email ?? '',
   sp: kios.spesialisasi ?? [],
   s: kios.status as KiosItem['s'],
+  status_operasional: kios.status_operasional ?? 'buka',
   k: Number(kios.jumlah_judul ?? 0),
   t: kios.tanggal_daftar ?? '',
   pengguna_id: kios.pengguna_id ?? null,

@@ -3,6 +3,7 @@ import db, { withTransaction } from '../config/db.js';
 import { escapeLike } from '../utils/helpers.js';
 
 export type StatusKios = 'buka' | 'pending' | 'tutup';
+export type StatusOperasionalToko = 'buka' | 'tutup_sementara' | 'tutup';
 
 export interface Kios {
     id: string;
@@ -12,6 +13,7 @@ export interface Kios {
     email: string;
     spesialisasi: string[];
     status: StatusKios;
+    status_operasional: StatusOperasionalToko;
     jumlah_judul: number;
     tanggal_daftar: string;
     pengguna_id: number | null;
@@ -49,6 +51,7 @@ export interface KiosDenah {
     nama: string;
     pemilik: string;
     status: StatusKios;
+    status_operasional: StatusOperasionalToko;
     jumlah_judul: number;
     spesialisasi: string[];
 }
@@ -60,6 +63,7 @@ interface KiosRow extends RowDataPacket {
     whatsapp: string;
     email: string;
     status: StatusKios;
+    status_operasional: StatusOperasionalToko;
     jumlah_judul: number;
     tanggal_daftar: string;
     spesialisasi: string | null; // gabungan nama spesialisasi dipisah "|"
@@ -72,7 +76,7 @@ interface KiosRow extends RowDataPacket {
 }
 
 const SELECT_KIOS = `
-    SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.jumlah_judul, k.tanggal_daftar,
+    SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.status_operasional, k.jumlah_judul, k.tanggal_daftar,
            k.pengguna_id, k.tahun_berdiri, k.jam_operasional, k.dokumen_identitas_url, k.dokumen_identitas_file_key,
            (SELECT p.email FROM pengguna p WHERE p.id = k.pengguna_id LIMIT 1) AS email_pemohon,
            GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
@@ -88,6 +92,7 @@ const toKios = (r: KiosRow): Kios => ({
     email: r.email,
     spesialisasi: r.spesialisasi ? r.spesialisasi.split('|') : [],
     status: r.status,
+    status_operasional: r.status_operasional,
     jumlah_judul: Number(r.jumlah_judul),
     tanggal_daftar: r.tanggal_daftar,
     pengguna_id: r.pengguna_id == null ? null : Number(r.pengguna_id),
@@ -183,7 +188,7 @@ export const KiosModel = {
             `SELECT k.id,
                     CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
                     CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
-                    k.status, k.jumlah_judul,
+                    k.status, k.status_operasional, k.jumlah_judul,
                     GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
              FROM kios k
              LEFT JOIN kios_spesialisasi ks ON ks.kios_id = k.id
@@ -195,6 +200,7 @@ export const KiosModel = {
             nama: String(row.nama),
             pemilik: String(row.pemilik),
             status: row.status as StatusKios,
+            status_operasional: row.status_operasional as StatusOperasionalToko,
             jumlah_judul: Number(row.jumlah_judul ?? 0),
             spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
         }));
@@ -238,15 +244,30 @@ export const KiosModel = {
     async update(currentId: string, data: KiosInput): Promise<void> {
         await withTransaction(async conn => {
             await conn.query(
-                'UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?, status = ? WHERE id = ?',
-                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status, currentId]
+                `UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?, status = ?,
+                 status_operasional = CASE WHEN ? = 'tutup' THEN 'tutup_sementara' WHEN ? = 'buka' THEN 'buka' ELSE status_operasional END
+                 WHERE id = ?`,
+                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status, data.status, data.status, currentId]
             );
             await setSpecializations(conn, data.id, data.spesialisasi);
         });
     },
 
     async updateStatus(id: string, status: StatusKios): Promise<boolean> {
-        const [result] = await db.query<ResultSetHeader>('UPDATE kios SET status = ? WHERE id = ?', [status, id]);
+        const [result] = await db.query<ResultSetHeader>(
+            `UPDATE kios SET status = ?,
+             status_operasional = CASE WHEN ? = 'tutup' THEN 'tutup_sementara' WHEN ? = 'buka' THEN 'buka' ELSE status_operasional END
+             WHERE id = ?`,
+            [status, status, status, id]
+        );
+        return result.affectedRows > 0;
+    },
+
+    async updateOperationalStatusByUser(userId: number, status: StatusOperasionalToko): Promise<boolean> {
+        const [result] = await db.query<ResultSetHeader>(
+            'UPDATE kios SET status_operasional = ? WHERE pengguna_id = ? AND status <> \'pending\'',
+            [status, userId]
+        );
         return result.affectedRows > 0;
     },
 

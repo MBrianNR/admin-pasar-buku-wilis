@@ -141,6 +141,29 @@ export const tokoPengunjung = async (_req: Request, res: Response): Promise<void
     }
 };
 
+export const ubahStatusOperasionalToko = async (req: Request, res: Response): Promise<void> => {
+    const status = req.body?.status_operasional;
+    if (typeof status !== 'string' || !['buka', 'tutup_sementara', 'tutup'].includes(status)) {
+        res.status(400).json({ success: false, message: 'Status toko tidak valid.' });
+        return;
+    }
+    try {
+        const userId = Number(res.locals.pengunjungId);
+        const kiosSaatIni = await KiosModel.findByPenggunaId(userId);
+        if (!kiosSaatIni || kiosSaatIni.status === 'pending') {
+            res.status(404).json({ success: false, message: 'Toko aktif tidak ditemukan.' });
+            return;
+        }
+        await KiosModel.updateOperationalStatusByUser(
+            userId, status as 'buka' | 'tutup_sementara' | 'tutup'
+        );
+        const kios = await KiosModel.findByPenggunaId(userId);
+        res.status(200).json({ success: true, message: 'Status toko berhasil diperbarui.', data: { kios } });
+    } catch (error) {
+        serverError(res, error, 'Status toko gagal diperbarui.');
+    }
+};
+
 export const ajukanTokoPengunjung = async (req: Request, res: Response): Promise<void> => {
     const userId = Number(res.locals.pengunjungId);
     const body = req.body as Omit<KiosInput, 'email' | 'status'>;

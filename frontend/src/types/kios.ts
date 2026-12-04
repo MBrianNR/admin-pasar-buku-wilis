@@ -14,6 +14,7 @@ export interface KiosItem {
   em?: string;
   sp: string[];
   s: KiosStatus;
+  status_operasional?: 'buka' | 'tutup_sementara' | 'tutup';
   k: number;
   t: string;
   foto?: string;

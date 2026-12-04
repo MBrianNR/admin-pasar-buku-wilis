@@ -46,6 +46,8 @@ Untuk menghapus data contoh dari database Railway yang sudah terisi, jalankan se
 
 Migrasi hanya menghapus data contoh yang belum ditautkan ke akun pengguna; buku, spesialisasi,
 dan percakapan terkait ikut terhapus melalui relasi database. Database baru tidak lagi diisi kios atau buku contoh.
+Untuk menyimpan status Buka/Tutup Sementara/Tutup yang diubah pemilik dari aplikasi, jalankan
+`database/migrations/013_store_operational_status.sql` sekali pada database Railway.
 Backend menerima konfigurasi database dengan `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
 atau nama variabel MySQL Railway (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`).
 Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
