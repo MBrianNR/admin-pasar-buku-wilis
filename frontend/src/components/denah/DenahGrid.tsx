@@ -93,7 +93,11 @@ export default function DenahGrid({
           : kios.status_operasional === 'tutup_sementara'
             ? 'Tutup sementara'
             : 'Buka';
-    const warnaStatus = labelStatus === 'Buka' ? '#21876b' : labelStatus === 'Tersedia' ? '#21876b' : labelStatus === 'Menunggu' || labelStatus === 'Tutup sementara' ? '#9a6700' : '#64748b';
+    const warnaTitik = labelStatus === 'Buka' || labelStatus === 'Tersedia'
+      ? '#21876b'
+      : labelStatus === 'Menunggu'
+        ? '#d99b1d'
+        : '#dc2626';
     const color = selected
       ? '#08749b'
       : !kios
@@ -127,12 +131,15 @@ export default function DenahGrid({
           background: color, color: textColor,
           font: '600 10px var(--font-mono)', cursor: 'pointer',
           display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2,
-          borderRadius: 8, overflow: 'hidden',
+          borderRadius: 8, overflow: 'visible', zIndex: selected ? 3 : 1,
         }}
       >
         <span style={{ fontSize: 12, fontWeight: 800, lineHeight: 1.1 }}>{slot.id}</span>
         <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', font: '500 9px var(--font-jakarta)' }}>{kios?.n || 'Tersedia'}</span>
-        <span style={{ maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', borderRadius: 10, background: selected ? 'rgba(255,255,255,.2)' : `${warnaStatus}20`, color: selected ? '#fff' : warnaStatus, padding: '1px 5px', font: '700 8px var(--font-jakarta)' }}>{labelStatus}</span>
+        <span style={{ position: 'absolute', top: -9, right: 0, display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 14, background: '#ffc928', color: '#172033', padding: '3px 7px', font: '800 8px var(--font-jakarta)', whiteSpace: 'nowrap', boxShadow: '0 1px 3px rgba(15,23,42,.2)' }}>
+          <span style={{ width: 7, height: 7, flex: '0 0 7px', borderRadius: '50%', background: warnaTitik }} />
+          {labelStatus}
+        </span>
       </button>
     );
   };
