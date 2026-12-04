@@ -192,21 +192,7 @@ INSERT INTO spesialisasi (id, nama) VALUES
 (7, 'Kamus'),
 (8, 'Majalah');
 
-INSERT INTO kios (id, nama, pemilik, whatsapp, email, status, jumlah_judul, tanggal_daftar) VALUES
-('C-03', 'Kios Wilis Antik 80',   'Cak Suroso',            '0813-7761-0021', '', 'buka',    1120, '2023-03-04'),
-('A-12', 'Kios Pustaka Lawas',    'Pak Bambang Soedjarwo', '0812-3456-7890', '', 'buka',    3200, '2024-01-12'),
-('B-07', 'Kios Sahabat Buku',     'Bu Hj. Siti Maryam',    '0856-9922-1143', '', 'pending',     0, DATE_SUB(CURDATE(), INTERVAL 1 DAY)),
-('B-19', 'Kios Hikmah Pustaka',   'Ustadz M. Fauzi',       '0821-4433-2211', '', 'tutup',   2750, '2024-01-29');
-
-INSERT INTO kios_spesialisasi (kios_id, spesialisasi_id) VALUES
-('C-03', 5),
-('A-12', 2),
-('B-07', 1),
-('B-19', 4);
-
-INSERT INTO buku (id, judul, penulis, spesialisasi_id, kios_id, stok) VALUES
-(4, 'Tafsir Al-Azhar',          'Buya Hamka',        4, 'B-19',  3),
-(6, 'Si Buta dari Gua Hantu',   'Ganesh T.H.',       5, 'C-03',  5);
+-- Kios dan buku dibuat dari alur aplikasi atau dashboard, tanpa data contoh.
 
 /* Topik demo lama dihapus; migrasi 009 membersihkan data yang sudah ada.
 ('Pak_Haryo',     'Majalah Intisari 1990-an',         'Siapa punya koleksi?',                       'disetujui',     'Permintaan buku baru dari pengunjung.', DATE_SUB(NOW(), INTERVAL 6 DAY),  1),

@@ -1,6 +1,6 @@
 // Data awal, konstanta, dan penyimpanan localStorage
 
-import { AppState, KiosItem, KiosStatus } from '@/types';
+import { AppState, KiosItem } from '@/types';
 
 export const KEY = 'pbw-admin-v1';
 
@@ -91,31 +91,9 @@ export const MAP_LABEL: Record<string, string> = {
   C: 'Blok C (Sisi Selatan)'
 };
 
-// id, nama, pemilik, WhatsApp, spesialisasi (dipisah "|"), status, jumlah judul, tanggal daftar
-const kios = (
-  id: string,
-  n: string,
-  o: string,
-  wa: string,
-  sp: string,
-  s: KiosStatus,
-  k: number,
-  t: string
-): KiosItem => ({ id, n, o, wa, em: '', sp: sp.split('|'), s, k, t });
-
 export const seed = (): AppState => ({
-  kios: [
-    kios('C-03', 'Kios Wilis Antik 80', 'Cak Suroso', '0813-7761-0021', 'Komik', 'buka', 1120, '04 Mar 2023'),
-    kios('A-12', 'Kios Pustaka Lawas', 'Pak Bambang Soedjarwo', '0812-3456-7890', 'Novel & Sastra', 'buka', 3200, '12 Jan 2024'),
-    kios('B-07', 'Kios Sahabat Buku', 'Bu Hj. Siti Maryam', '0856-9922-1143', 'Buku Pelajaran', 'pending', 0, 'Kemarin'),
-    kios('B-19', 'Kios Hikmah Pustaka', 'Ustadz M. Fauzi', '0821-4433-2211', 'Agama & Kitab', 'tutup', 2750, '29 Jan 2024')
-  ],
-  buku: (
-    [
-      ['Tafsir Al-Azhar', 'Buya Hamka', 'Agama & Kitab', 'B-19', 3],
-      ['Si Buta dari Gua Hantu', 'Ganesh T.H.', 'Komik', 'C-03', 5]
-    ] as const
-  ).map((a, i) => ({ id: i + 1, j: a[0], p: a[1], c: a[2], k: a[3], st: a[4] })),
+  kios: [],
+  buku: [],
   post: [],
   set: {
     nama: 'Pasar Buku Wilis - Malang',
@@ -135,11 +113,27 @@ export function loadState(): AppState {
       const saved = JSON.parse(raw);
       if (saved) {
         const nomorDummy = new Set(['A-01', 'A-02', 'A-03', 'A-04', 'B-01', 'B-02', 'B-03', 'B-04']);
+        const namaDummy: Record<string, string> = {
+          'C-03': 'Kios Wilis Antik 80',
+          'A-12': 'Kios Pustaka Lawas',
+          'B-07': 'Kios Sahabat Buku',
+          'B-19': 'Kios Hikmah Pustaka',
+        };
+        const kiosBersih = Array.isArray(saved.kios)
+          ? saved.kios.filter((k: KiosItem) => !nomorDummy.has(k.id) && namaDummy[k.id] !== k.n)
+          : [];
+        const kiosDummyTersimpan = new Set(
+          (Array.isArray(saved.kios) ? saved.kios : [])
+            .filter((k: KiosItem) => namaDummy[k.id] === k.n)
+            .map((k: KiosItem) => k.id)
+        );
         const cleaned = {
           ...saved,
           post: [],
-          kios: Array.isArray(saved.kios) ? saved.kios.filter((k: KiosItem) => !nomorDummy.has(k.id)) : [],
-          buku: Array.isArray(saved.buku) ? saved.buku.filter((b: { k?: string }) => !nomorDummy.has(b.k ?? '')) : [],
+          kios: kiosBersih,
+          buku: Array.isArray(saved.buku)
+            ? saved.buku.filter((b: { k?: string }) => !nomorDummy.has(b.k ?? '') && !kiosDummyTersimpan.has(b.k ?? ''))
+            : [],
         };
         localStorage.setItem(KEY, JSON.stringify(cleaned));
         return cleaned;

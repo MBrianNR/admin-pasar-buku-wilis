@@ -39,10 +39,13 @@ Jalankan migrasi `database/migrations/001_create_pengunjung.sql` sekali pada dat
 - `POST /api/pengunjung/login` — body: `email`, `password`; mengembalikan token sesi untuk akun pengunjung.
 
 Endpoint ini terpisah dari `/api/auth/*`, yang khusus untuk akun Admin Portal.
-Untuk melepaskan data kios contoh A-01 sampai A-04 dari database Railway yang sudah terisi,
-jalankan `database/migrations/011_release_dummy_kios_a.sql` sekali melalui query console Railway.
-Migrasi hanya menghapus kios contoh yang belum ditautkan ke akun pengguna; buku, spesialisasi,
-dan percakapan yang terkait ikut terhapus melalui relasi database.
+Untuk menghapus data contoh dari database Railway yang sudah terisi, jalankan sekali melalui query console Railway:
+
+- `database/migrations/011_release_dummy_kios_a.sql` untuk kios contoh A-01 sampai A-04.
+- `database/migrations/012_remove_seed_demo_kios.sql` untuk kios contoh C-03, A-12, B-07, dan B-19.
+
+Migrasi hanya menghapus data contoh yang belum ditautkan ke akun pengguna; buku, spesialisasi,
+dan percakapan terkait ikut terhapus melalui relasi database. Database baru tidak lagi diisi kios atau buku contoh.
 Backend menerima konfigurasi database dengan `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
 atau nama variabel MySQL Railway (`MYSQLHOST`, `MYSQLPORT`, `MYSQLUSER`, `MYSQLPASSWORD`, `MYSQLDATABASE`).
 Di aplikasi Flutter, arahkan `API_URL` ke domain service backend, misalnya:
