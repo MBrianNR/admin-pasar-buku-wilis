@@ -105,9 +105,18 @@ export const BukuModel = {
         }));
     },
 
-    async findAll(q: string, limit: number, offset: number): Promise<Buku[]> {
-        const where = q ? `WHERE ${SEARCH}` : '';
-        const params: (string | number)[] = q ? [`%${escapeLike(q)}%`] : [];
+    async findAll(q: string, limit: number, offset: number, kiosId?: string): Promise<Buku[]> {
+        const conditions: string[] = [];
+        const params: (string | number)[] = [];
+        if (q) {
+            conditions.push(SEARCH);
+            params.push(`%${escapeLike(q)}%`);
+        }
+        if (kiosId) {
+            conditions.push('b.kios_id = ?');
+            params.push(kiosId);
+        }
+        const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
         const [rows] = await db.query<BukuRow[]>(
             `${SELECT_BUKU} ${where} ORDER BY b.id DESC LIMIT ? OFFSET ?`,
             [...params, limit, offset]
@@ -115,13 +124,23 @@ export const BukuModel = {
         return rows.map(normalize);
     },
 
-    async count(q: string): Promise<number> {
-        const where = q ? `WHERE ${SEARCH}` : '';
+    async count(q: string, kiosId?: string): Promise<number> {
+        const conditions: string[] = [];
+        const params: string[] = [];
+        if (q) {
+            conditions.push(SEARCH);
+            params.push(`%${escapeLike(q)}%`);
+        }
+        if (kiosId) {
+            conditions.push('b.kios_id = ?');
+            params.push(kiosId);
+        }
+        const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
         const [rows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total FROM buku b
              JOIN spesialisasi s ON s.id = b.spesialisasi_id
              JOIN kios k ON k.id = b.kios_id ${where}`,
-            q ? [`%${escapeLike(q)}%`] : []
+            params
         );
         return Number(rows[0].total);
     },

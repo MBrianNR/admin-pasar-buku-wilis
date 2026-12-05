@@ -7,12 +7,13 @@ import { parsePagination, queryText, serverError } from '../utils/helpers.js';
 export const getBuku = async (req: Request, res: Response): Promise<void> => {
     const query = req.query as Record<string, unknown>;
     const q = queryText(query.q);
+    const kiosId = queryText(query.kios_id);
     const { page, limit, offset } = parsePagination(query);
 
     try {
         const [data, total, ringkasan] = await Promise.all([
-            BukuModel.findAll(q, limit, offset),
-            BukuModel.count(q),
+            BukuModel.findAll(q, limit, offset, kiosId || undefined),
+            BukuModel.count(q, kiosId || undefined),
             BukuModel.summary()
         ]);
 

@@ -133,7 +133,7 @@ Semua endpoint selain `register` dan `login` wajib memakai token. Prefix: `/api`
 | Toko / Denah | `PUT /kios/:id` | field yang dikirim saja yang berubah; `id` boleh diganti (pindah nomor) |
 | Toko | `PATCH /kios/:id/approve` | kios `pending` -> `buka` |
 | Toko | `DELETE /kios/:id` | buku milik kios ikut terhapus |
-| Katalog | `GET /buku` | query: `q`, `page`, `limit`; ada `ringkasan` (total judul, total stok, kios terhubung) |
+| Katalog | `GET /buku` | query: `q`, `kios_id`, `page`, `limit`; ada `ringkasan` (total judul, total stok, kios terhubung) |
 | Katalog | `GET /buku/:id`, `POST /buku`, `PUT /buku/:id`, `DELETE /buku/:id` | `judul`, `penulis`, `kategori`, `kios_id`, `stok` |
 | Denah | `GET /denah?blok=A` | slot kios + ringkasan, tab A = lorong A-B, B = B-C, C = C |
 | Denah | `POST /denah/update` | tombol Update Denah |
