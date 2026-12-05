@@ -107,7 +107,7 @@ export default function DenahGrid({
           : labelStatus === 'Tutup'
             ? '#e2e8f0'
             : labelStatus === 'Tutup sementara'
-              ? '#fff4d6'
+              ? '#e2e8f0'
               : '#fff';
     const textColor = selected
       ? '#fff'
@@ -115,7 +115,7 @@ export default function DenahGrid({
         ? '#14795f'
         : kios.s === 'pending'
           ? '#9a6700'
-          : labelStatus === 'Tutup'
+          : labelStatus === 'Tutup' || labelStatus === 'Tutup sementara'
             ? '#64748b'
             : '#172033';
     return (
@@ -127,7 +127,7 @@ export default function DenahGrid({
         onClick={() => onSelectSlot(slot.id)}
         style={{
           position: 'absolute', left: slot.x * 2, top: slot.y * 2, width: slot.w * 2, height: slot.h * 2,
-          padding: 4, border: selected ? '2px solid #075985' : `1px solid ${!kios ? '#21876b' : kios.s === 'pending' ? '#d99b1d' : kios.s === 'tutup' ? '#cbd5e1' : '#b9dceb'}`,
+          padding: 4, border: selected ? '2px solid #075985' : `1px solid ${!kios ? '#21876b' : kios.s === 'pending' ? '#d99b1d' : labelStatus === 'Tutup' || labelStatus === 'Tutup sementara' ? '#cbd5e1' : '#b9dceb'}`,
           background: color, color: textColor,
           font: '600 10px var(--font-mono)', cursor: 'pointer',
           display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: 2,

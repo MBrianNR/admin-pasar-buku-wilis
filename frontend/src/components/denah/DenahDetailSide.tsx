@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { STATUS } from '@/lib/data';
 import { waLink } from '@/lib/utils';
 import { KiosItem } from '@/types';
 
@@ -20,13 +19,23 @@ export default function DenahDetailSide({
   onProfile,
   onNewKios
 }: DenahDetailSideProps) {
+  const statusOperasional = kios?.status_operasional ?? (kios?.s === 'tutup' ? 'tutup_sementara' : 'buka');
+  const statusToko = kios?.s === 'pending'
+    ? 'Menunggu Verifikasi'
+    : statusOperasional === 'tutup'
+      ? 'Tutup'
+      : statusOperasional === 'tutup_sementara'
+        ? 'Tutup sementara'
+        : 'Buka Sekarang';
+  const kelasStatus = kios?.s === 'pending' ? 'wn' : statusOperasional === 'buka' ? 'ok' : 'bd';
+
   if (kios) {
     return (
       <aside className="card dt">
         <div>
           <span className="tag b mono">Kios {kios.id}</span>
-          <span className={`pill ${STATUS[kios.s]?.[0] || 'ok'}`}>
-            {kios.s === 'buka' ? 'Buka Sekarang' : STATUS[kios.s]?.[1] || kios.s}
+          <span className={`pill ${kelasStatus}`}>
+            {statusToko}
           </span>
         </div>
         <h3>{kios.n}</h3>
