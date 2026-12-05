@@ -569,6 +569,10 @@ th.r {
 .av-store {
   position: relative;
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #eef6ff;
+  color: var(--p);
 }
 
 .av-store img {

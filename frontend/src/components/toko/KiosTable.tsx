@@ -5,6 +5,7 @@ import { useApp } from '@/hooks/useApp';
 import { STATUS } from '@/lib/data';
 import { statusTampil } from '@/lib/statusKios';
 import { initials } from '@/lib/utils';
+import Icon from '@/components/common/Icon';
 import DataTable, { ColumnDefinition } from '@/components/common/DataTable';
 import { KiosItem } from '@/types';
 
@@ -36,7 +37,7 @@ export default function KiosTable({ items, per }: KiosTableProps) {
         <tr key={k.id}>
           <td>
             <span className="av av-store">
-              {initials(k.n)}
+              {k.foto_toko_url ? initials(k.n) : <Icon name="store" size={18} />}
               {k.foto_toko_url && (
                 <img
                   src={k.foto_toko_url}
