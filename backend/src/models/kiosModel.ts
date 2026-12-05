@@ -35,6 +35,7 @@ export interface KiosInput {
     email: string;
     spesialisasi: string[];
     status: StatusKios;
+    status_operasional?: StatusOperasionalToko;
     pengguna_id?: number | null;
     tahun_berdiri?: number | null;
     jam_operasional?: string | null;
@@ -300,11 +301,9 @@ export const KiosModel = {
         await withTransaction(async conn => {
             await conn.query(
                 `UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?,
-                 status_operasional = CASE WHEN status = ? THEN status_operasional
-                     WHEN ? = 'tutup' THEN 'tutup_sementara' WHEN ? = 'buka' THEN 'buka' ELSE status_operasional END,
-                 status = ?
+                 status_operasional = ?, status = ?
                  WHERE id = ?`,
-                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status, data.status, data.status, data.status, currentId]
+                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status_operasional ?? 'buka', data.status, currentId]
             );
             await setSpecializations(conn, data.id, data.spesialisasi);
         });

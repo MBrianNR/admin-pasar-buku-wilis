@@ -148,6 +148,15 @@ const checkKios = (req: Request, res: Response, next: NextFunction, partial: boo
         clean.status = b.status;
     }
 
+    if (has(b, 'status_operasional')) {
+        const known = ['buka', 'tutup_sementara', 'tutup'];
+        if (typeof b.status_operasional !== 'string' || !known.includes(b.status_operasional)) {
+            fail(res, 'Status operasional harus Buka, Tutup sementara, atau Tutup.');
+            return;
+        }
+        clean.status_operasional = b.status_operasional;
+    }
+
     if (partial && Object.keys(clean).length === 0) {
         fail(res, 'Tidak ada data yang dikirim untuk diubah!');
         return;

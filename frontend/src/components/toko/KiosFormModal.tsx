@@ -76,6 +76,7 @@ export function KiosFormModal({ kios, pre, onClose }: KiosFormModalProps) {
     wa: init.wa ?? '',
     sp: init.sp ?? [],
     s: init.s as KiosStatus,
+    status_operasional: init.status_operasional ?? (init.s === 'tutup' ? 'tutup_sementara' : 'buka'),
     foto: init.foto || ''
   });
 
@@ -92,10 +93,14 @@ export function KiosFormModal({ kios, pre, onClose }: KiosFormModalProps) {
   const toggleSpecialization = (s: string) =>
     setF(p => ({ ...p, sp: p.sp.includes(s) ? p.sp.filter(x => x !== s) : [...p.sp, s] }));
 
+  const statusPilihan = f.s === 'pending' ? 'pending' : f.status_operasional;
   const statusOptions: [string, string, string][] = [
     ['buka', 'Langsung Aktif / Buka', 'Dapat langsung ditemukan pengunjung'],
     ['pending', 'Menunggu Verifikasi', 'Verifikasi berkas & legalitas lapak']
-  ].concat(editing ? [['tutup', 'Tutup Sementara', 'Renovasi / izin']] : []) as [string, string, string][];
+  ].concat(editing ? [
+    ['tutup_sementara', 'Tutup sementara', 'Renovasi / izin sementara'],
+    ['tutup', 'Tutup', 'Tidak beroperasi']
+  ] : []) as [string, string, string][];
 
   const submit = (e?: FormEvent) => {
     if (e) e.preventDefault();
@@ -124,6 +129,7 @@ export function KiosFormModal({ kios, pre, onClose }: KiosFormModalProps) {
         em: f.em.trim(),
         sp: SPECIALIZATIONS.filter(s => f.sp.includes(s)),
         s: f.s,
+        status_operasional: f.status_operasional,
         foto: f.foto || undefined
       },
       kios ? kios.id : ''
@@ -216,8 +222,14 @@ export function KiosFormModal({ kios, pre, onClose }: KiosFormModalProps) {
                 <input
                   type="radio"
                   name="s"
-                  checked={f.s === value}
-                  onChange={() => set('s', value)}
+                  checked={statusPilihan === value}
+                  onChange={() => {
+                    if (value === 'pending') {
+                      setF(p => ({ ...p, s: 'pending' }));
+                    } else {
+                      setF(p => ({ ...p, s: 'buka', status_operasional: value as NonNullable<KiosItem['status_operasional']> }));
+                    }
+                  }}
                 />
                 <span>
                   <b>{title}</b>

@@ -57,6 +57,7 @@ const toApi = (kios: Partial<KiosItem> & Record<string, any>) => ({
   ...(kios.em !== undefined ? { email: kios.em } : {}),
   ...(kios.sp !== undefined ? { spesialisasi: kios.sp } : {}),
   ...(kios.s !== undefined ? { status: kios.s } : {}),
+  ...(kios.status_operasional !== undefined ? { status_operasional: kios.status_operasional } : {}),
 });
 
 export const kiosService = {
