@@ -76,6 +76,16 @@ export default function DenahDetailSide({
             )}
           </div>
         </div>
+        <div className="row4" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="box">
+            <div className="lbl">Tahun Berdiri</div>
+            <b>{kios.tahun_berdiri ?? 'Belum dicantumkan'}</b>
+          </div>
+          <div className="box">
+            <div className="lbl">Jam Operasional</div>
+            <b>{kios.jam_operasional || 'Belum dicantumkan'}</b>
+          </div>
+        </div>
         <div>
           <div className="lbl">Posisi Lorong Pasar</div>
           <div className="v">Lorong Tengah Blok {kios.id[0]}</div>

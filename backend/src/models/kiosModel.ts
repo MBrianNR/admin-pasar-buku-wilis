@@ -42,6 +42,15 @@ export interface KiosInput {
     dokumen_identitas_file_key?: string | null;
 }
 
+export interface KiosProfileUpdate {
+    nama: string;
+    pemilik: string;
+    whatsapp: string;
+    status_operasional: StatusOperasionalToko;
+    tahun_berdiri: number | null;
+    jam_operasional: string;
+}
+
 export interface KiosFilter {
     status?: string;
     blok?: string;
@@ -238,6 +247,17 @@ export const KiosModel = {
         await db.query(
             "UPDATE kios SET foto_toko_url = ?, foto_toko_file_key = ? WHERE pengguna_id = ? AND status <> 'pending'",
             [url, fileKey, userId]
+        );
+    },
+
+    async updateProfileByUser(userId: number, profile: KiosProfileUpdate): Promise<void> {
+        await db.query(
+            `UPDATE kios
+             SET nama = ?, pemilik = ?, whatsapp = ?, status_operasional = ?,
+                 tahun_berdiri = ?, jam_operasional = ?
+             WHERE pengguna_id = ? AND status <> 'pending'`,
+            [profile.nama, profile.pemilik, profile.whatsapp, profile.status_operasional,
+                profile.tahun_berdiri, profile.jam_operasional, userId]
         );
     },
 

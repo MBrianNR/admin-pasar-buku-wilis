@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { PengunjungModel } from '../models/pengunjungModel.js';
 import { KiosModel } from '../models/kiosModel.js';
-import type { KiosInput } from '../models/kiosModel.js';
+import type { KiosInput, KiosProfileUpdate } from '../models/kiosModel.js';
 import { isDuplicateError, serverError } from '../utils/helpers.js';
 import { GoogleAuthError, verifyGoogleToken } from '../utils/googleAuth.js';
 
@@ -161,6 +161,47 @@ export const ubahStatusOperasionalToko = async (req: Request, res: Response): Pr
         res.status(200).json({ success: true, message: 'Status toko berhasil diperbarui.', data: { kios } });
     } catch (error) {
         serverError(res, error, 'Status toko gagal diperbarui.');
+    }
+};
+
+export const perbaruiProfilTokoPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as Record<string, unknown>;
+    const nama = typeof body?.nama === 'string' ? body.nama.trim() : '';
+    const pemilik = typeof body?.pemilik === 'string' ? body.pemilik.trim() : '';
+    const whatsapp = typeof body?.whatsapp === 'string' ? body.whatsapp.trim() : '';
+    const jam = typeof body?.jam_operasional === 'string' ? body.jam_operasional.trim() : '';
+    const status = body?.status_operasional;
+    const tahunInput = body?.tahun_berdiri;
+    const tahun = tahunInput == null || tahunInput === '' ? null : Number(tahunInput);
+
+    if (!nama || nama.length > 100 || !pemilik || pemilik.length > 100 ||
+        !whatsapp || whatsapp.length > 20 || jam.length > 120 ||
+        (tahun !== null && (!Number.isInteger(tahun) || tahun < 1800 || tahun > new Date().getFullYear())) ||
+        typeof status !== 'string' || !['buka', 'tutup_sementara', 'tutup'].includes(status)) {
+        res.status(400).json({ success: false, message: 'Data profil toko tidak valid. Periksa kembali informasi yang diisi.' });
+        return;
+    }
+
+    const profile: KiosProfileUpdate = {
+        nama,
+        pemilik,
+        whatsapp,
+        status_operasional: status as KiosProfileUpdate['status_operasional'],
+        tahun_berdiri: tahun,
+        jam_operasional: jam,
+    };
+    try {
+        const userId = Number(res.locals.pengunjungId);
+        const kiosSaatIni = await KiosModel.findByPenggunaId(userId);
+        if (!kiosSaatIni || kiosSaatIni.status === 'pending') {
+            res.status(404).json({ success: false, message: 'Toko aktif tidak ditemukan.' });
+            return;
+        }
+        await KiosModel.updateProfileByUser(userId, profile);
+        const kios = await KiosModel.findByPenggunaId(userId);
+        res.status(200).json({ success: true, message: 'Profil toko berhasil diperbarui.', data: { kios } });
+    } catch (error) {
+        serverError(res, error, 'Profil toko gagal diperbarui.');
     }
 };
 

@@ -80,6 +80,50 @@ export default function AppProvider({ children }: AppProviderProps) {
     return () => { active = false; };
   }, [ready]);
 
+  // Sinkronkan perubahan dari APK otomatis selama tab admin sedang dibuka.
+  // Tab tersembunyi berhenti meminta data dan langsung menyegarkan saat kembali aktif.
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    let loading = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const refresh = async () => {
+      if (loading) return;
+      if (document.visibilityState === 'visible') {
+        loading = true;
+        const [kiosResult, bukuResult] = await Promise.allSettled([
+          kiosService.getAll(),
+          bukuService.getAll(),
+        ]);
+        loading = false;
+        if (active) {
+          setData(current => ({
+            ...current,
+            ...(kiosResult.status === 'fulfilled' ? { kios: kiosResult.value } : {}),
+            ...(bukuResult.status === 'fulfilled' ? { buku: bukuResult.value } : {}),
+          }));
+        }
+      }
+      if (active) timer = setTimeout(refresh, 5000);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        if (timer) clearTimeout(timer);
+        void refresh();
+      }
+    };
+
+    timer = setTimeout(refresh, 5000);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [ready]);
+
   useEffect(() => {
     if (ready) saveState(data);
   }, [data, ready]);
