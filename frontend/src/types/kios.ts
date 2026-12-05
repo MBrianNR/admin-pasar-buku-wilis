@@ -22,6 +22,7 @@ export interface KiosItem {
   email_pemohon?: string | null;
   tahun_berdiri?: number | null;
   jam_operasional?: string | null;
+  foto_toko_url?: string | null;
   dokumen_identitas_url?: string | null;
   dokumen_identitas_file_key?: string | null;
 }

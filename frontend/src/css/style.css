@@ -765,6 +765,39 @@ th.r {
   font-weight: 800;
 }
 
+.denah-store-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.denah-store-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #eef6ff;
+  color: var(--p);
+}
+
+.denah-store-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.denah-store-heading > div:last-child {
+  min-width: 0;
+}
+
 .dt .v {
   font-weight: 700;
 }

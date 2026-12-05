@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Icon from '@/components/common/Icon';
 import { waLink } from '@/lib/utils';
 import { KiosItem } from '@/types';
 
@@ -38,8 +39,22 @@ export default function DenahDetailSide({
             {statusToko}
           </span>
         </div>
-        <h3>{kios.n}</h3>
-        <small style={{ color: 'var(--mut)' }}>Spesialis {kios.sp.join(', ') || '-'}</small>
+        <div className="denah-store-heading">
+          <div className="denah-store-avatar">
+            <Icon name="store" size={24} />
+            {kios.foto_toko_url && (
+              <img
+                src={kios.foto_toko_url}
+                alt={`Foto ${kios.n}`}
+                onError={event => { event.currentTarget.style.display = 'none'; }}
+              />
+            )}
+          </div>
+          <div>
+            <h3>{kios.n}</h3>
+            <small style={{ color: 'var(--mut)' }}>Spesialis {kios.sp.join(', ') || '-'}</small>
+          </div>
+        </div>
         <div>
           <div className="lbl">Nama Pemilik / Penyewa</div>
           <div className="v">{kios.o}</div>
