@@ -178,7 +178,15 @@ export default function DenahGrid({
         <div className="denah-canvas" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
           <div className="map-facility" style={{ left: 240, top: 60, width: 60, height: 60 }}>Toilet</div>
           <div className="map-facility" style={{ left: 300, top: 60, width: 60, height: 60 }}>Toilet</div>
-          <div className="map-facility" style={{ left: 10, top: 180, width: 80, height: 60 }}>Musholla</div>
+          <svg
+            aria-label="Musholla"
+            role="img"
+            style={{ position: 'absolute', left: 100, top: 60, width: 140, height: 120, overflow: 'visible', pointerEvents: 'none' }}
+            viewBox="0 0 140 120"
+          >
+            <path d="M0 0 H140 V60 H80 V120 H0 Z" fill="#fff" stroke="var(--line)" strokeWidth="1" />
+            <text x="70" y="30" textAnchor="middle" dominantBaseline="middle" fill="var(--mut)" fontSize="10" fontWeight="700">Musholla</text>
+          </svg>
           {SPOTS.map(renderSlot)}
         </div>
       </div>
