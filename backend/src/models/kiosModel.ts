@@ -19,6 +19,8 @@ export interface Kios {
     pengguna_id: number | null;
     tahun_berdiri: number | null;
     jam_operasional: string | null;
+    foto_toko_url: string | null;
+    foto_toko_file_key: string | null;
     dokumen_identitas_url: string | null;
     dokumen_identitas_file_key: string | null;
     email_pemohon: string | null;
@@ -54,6 +56,7 @@ export interface KiosDenah {
     status_operasional: StatusOperasionalToko;
     jumlah_judul: number;
     spesialisasi: string[];
+    foto_toko_url: string | null;
 }
 
 interface KiosRow extends RowDataPacket {
@@ -70,6 +73,8 @@ interface KiosRow extends RowDataPacket {
     pengguna_id: number | null;
     tahun_berdiri: number | null;
     jam_operasional: string | null;
+    foto_toko_url: string | null;
+    foto_toko_file_key: string | null;
     dokumen_identitas_url: string | null;
     dokumen_identitas_file_key: string | null;
     email_pemohon: string | null;
@@ -79,7 +84,8 @@ const SELECT_KIOS = `
     SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.status_operasional,
            (SELECT COUNT(*) FROM buku b WHERE b.kios_id = k.id) AS jumlah_judul,
            k.tanggal_daftar,
-           k.pengguna_id, k.tahun_berdiri, k.jam_operasional, k.dokumen_identitas_url, k.dokumen_identitas_file_key,
+           k.pengguna_id, k.tahun_berdiri, k.jam_operasional, k.foto_toko_url, k.foto_toko_file_key,
+           k.dokumen_identitas_url, k.dokumen_identitas_file_key,
            (SELECT p.email FROM pengguna p WHERE p.id = k.pengguna_id LIMIT 1) AS email_pemohon,
            GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
     FROM kios k
@@ -100,6 +106,8 @@ const toKios = (r: KiosRow): Kios => ({
     pengguna_id: r.pengguna_id == null ? null : Number(r.pengguna_id),
     tahun_berdiri: r.tahun_berdiri == null ? null : Number(r.tahun_berdiri),
     jam_operasional: r.jam_operasional || null,
+    foto_toko_url: r.foto_toko_url || null,
+    foto_toko_file_key: r.foto_toko_file_key || null,
     dokumen_identitas_url: r.dokumen_identitas_url || null,
     dokumen_identitas_file_key: r.dokumen_identitas_file_key || null,
     email_pemohon: r.email_pemohon || null
@@ -205,6 +213,7 @@ export const KiosModel = {
                     CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
                     CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
                     k.status, k.status_operasional,
+                    k.foto_toko_url,
                     (SELECT COUNT(*) FROM buku b WHERE b.kios_id = k.id) AS jumlah_judul,
                     GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
              FROM kios k
@@ -221,7 +230,15 @@ export const KiosModel = {
                 (row.status === 'tutup' ? 'tutup_sementara' : 'buka'),
             jumlah_judul: Number(row.jumlah_judul ?? 0),
             spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
+            foto_toko_url: typeof row.foto_toko_url === 'string' ? row.foto_toko_url : null,
         }));
+    },
+
+    async updateProfilePhotoByUser(userId: number, url: string, fileKey: string): Promise<void> {
+        await db.query(
+            "UPDATE kios SET foto_toko_url = ?, foto_toko_file_key = ? WHERE pengguna_id = ? AND status <> 'pending'",
+            [url, fileKey, userId]
+        );
     },
 
     async submitApplication(data: KiosInput, userId: number): Promise<void> {

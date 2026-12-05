@@ -164,6 +164,31 @@ export const ubahStatusOperasionalToko = async (req: Request, res: Response): Pr
     }
 };
 
+export const simpanFotoTokoPengunjung = async (req: Request, res: Response): Promise<void> => {
+    const { foto_toko_url: url, foto_toko_file_key: fileKey } = req.body as {
+        foto_toko_url?: unknown;
+        foto_toko_file_key?: unknown;
+    };
+    const userId = Number(res.locals.pengunjungId);
+    if (typeof url !== 'string' || !/^https:\/\//i.test(url) || url.length > 2048 ||
+        typeof fileKey !== 'string' || fileKey.length > 500 ||
+        !fileKey.startsWith(`uploads/toko-profil/${userId}/`) || fileKey.split('/').includes('..')) {
+        res.status(400).json({ success: false, message: 'Data foto toko tidak valid.' });
+        return;
+    }
+    try {
+        const kios = await KiosModel.findByPenggunaId(userId);
+        if (!kios || kios.status === 'pending') {
+            res.status(404).json({ success: false, message: 'Toko aktif tidak ditemukan.' });
+            return;
+        }
+        await KiosModel.updateProfilePhotoByUser(userId, url, fileKey);
+        res.json({ success: true, message: 'Foto profil toko berhasil disimpan.', data: { foto_toko_url: url, foto_toko_file_key: fileKey } });
+    } catch (error) {
+        serverError(res, error, 'Foto profil toko gagal disimpan.');
+    }
+};
+
 export const ajukanTokoPengunjung = async (req: Request, res: Response): Promise<void> => {
     const userId = Number(res.locals.pengunjungId);
     const body = req.body as Omit<KiosInput, 'email' | 'status'>;
