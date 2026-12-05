@@ -35,7 +35,17 @@ export default function KiosTable({ items, per }: KiosTableProps) {
       renderRow={k => (
         <tr key={k.id}>
           <td>
-            <span className="av">{initials(k.n)}</span>
+            <span className="av av-store">
+              {initials(k.n)}
+              {k.foto_toko_url && (
+                <img
+                  src={k.foto_toko_url}
+                  alt={`Foto ${k.n}`}
+                  loading="lazy"
+                  onError={event => { event.currentTarget.style.display = 'none'; }}
+                />
+              )}
+            </span>
             <b>{k.n}</b>
             <small>Terdaftar: {k.t}</small>
             {k.pengguna_id && <small>Pengajuan dari aplikasi</small>}
