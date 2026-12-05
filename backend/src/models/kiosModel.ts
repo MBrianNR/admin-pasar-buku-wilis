@@ -76,7 +76,9 @@ interface KiosRow extends RowDataPacket {
 }
 
 const SELECT_KIOS = `
-    SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.status_operasional, k.jumlah_judul, k.tanggal_daftar,
+    SELECT k.id, k.nama, k.pemilik, k.whatsapp, k.email, k.status, k.status_operasional,
+           (SELECT COUNT(*) FROM buku b WHERE b.kios_id = k.id) AS jumlah_judul,
+           k.tanggal_daftar,
            k.pengguna_id, k.tahun_berdiri, k.jam_operasional, k.dokumen_identitas_url, k.dokumen_identitas_file_key,
            (SELECT p.email FROM pengguna p WHERE p.id = k.pengguna_id LIMIT 1) AS email_pemohon,
            GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
@@ -202,7 +204,8 @@ export const KiosModel = {
             `SELECT k.id,
                     CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
                     CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
-                    k.status, k.status_operasional, k.jumlah_judul,
+                    k.status, k.status_operasional,
+                    (SELECT COUNT(*) FROM buku b WHERE b.kios_id = k.id) AS jumlah_judul,
                     GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
              FROM kios k
              LEFT JOIN kios_spesialisasi ks ON ks.kios_id = k.id

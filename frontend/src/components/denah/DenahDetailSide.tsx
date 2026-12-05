@@ -32,9 +32,9 @@ export default function DenahDetailSide({
   if (kios) {
     return (
       <aside className="card dt">
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <span className="tag b mono">Kios {kios.id}</span>
-          <span className={`pill ${kelasStatus}`}>
+          <span className={`pill ${kelasStatus}`} style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
             {statusToko}
           </span>
         </div>
