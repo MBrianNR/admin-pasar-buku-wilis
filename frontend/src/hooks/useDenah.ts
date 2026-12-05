@@ -2,6 +2,7 @@
 
 import { useApp } from './useApp';
 import { KiosItem } from '@/types';
+import { kiosSedangBuka } from '@/lib/statusKios';
 
 export interface UseDenahReturn {
   selected: string;
@@ -31,7 +32,7 @@ export function useDenah(): UseDenahReturn {
   ];
   const kiosInView = ids.map(i => data.kios.find(k => k.id === i)).filter(Boolean) as KiosItem[];
 
-  const openCount = kiosInView.filter(k => k.s === 'buka').length;
+  const openCount = kiosInView.filter(kiosSedangBuka).length;
   const emptyCount = ids.length - kiosInView.length;
   const currentKios = data.kios.find(x => x.id === selected);
 

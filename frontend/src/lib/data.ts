@@ -62,14 +62,15 @@ export const PAGE_HEADERS: Record<string, PageHeaderConfig> = {
 export const STATUS: Record<string, [string, string]> = {
   buka: ['ok', 'Buka'],
   pending: ['wn', 'Pending Verifikasi'],
-  tutup: ['bd', 'Tutup Sementara']
+  tutup_sementara: ['bd', 'Tutup Sementara'],
+  tutup: ['bd', 'Tutup']
 };
 
 export const STATUS_FILTERS: [string, string][] = [
   ['all', 'Semua Kios'],
   ['buka', 'Buka'],
   ['pending', 'Pending Verifikasi'],
-  ['tutup', 'Tutup Sementara']
+  ['tutup', 'Tutup / Tutup Sementara']
 ];
 
 export const BLOCK_FILTERS: [string, string][] = [

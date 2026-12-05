@@ -3,6 +3,7 @@
 import React from 'react';
 import { useApp } from '@/hooks/useApp';
 import { BLOCK_FILTERS } from '@/lib/data';
+import { kiosSedangBuka } from '@/lib/statusKios';
 import DashboardHero from '@/components/dashboard/DashboardHero';
 import DashboardStats from '@/components/dashboard/DashboardStats';
 import DashboardTabs from '@/components/dashboard/DashboardTabs';
@@ -11,9 +12,9 @@ import KiosTable from '@/components/toko/KiosTable';
 export default function Dashboard() {
   const { data, filteredKios, block, changeBlock, openExport, goTo } = useApp();
 
-  const total = data.kios.length;
-  const active = data.kios.filter(k => k.s === 'buka').length;
   const pending = data.kios.filter(k => k.s === 'pending').length;
+  const total = data.kios.length - pending; // kios terdaftar (sudah diverifikasi)
+  const active = data.kios.filter(kiosSedangBuka).length;
   const percent = total ? Math.round((active / total) * 100) : 0;
 
   // Kios yang menunggu verifikasi ditampilkan paling atas

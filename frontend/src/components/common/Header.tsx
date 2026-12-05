@@ -3,12 +3,13 @@
 import React from 'react';
 import { useApp } from '@/hooks/useApp';
 import { PAGE_HEADERS } from '@/lib/data';
+import { kiosSedangBuka } from '@/lib/statusKios';
 import Icon from '@/components/common/Icon';
 
 export default function Header() {
   const { route, data, query, changeQuery, searchRef, headerActions, openBell } = useApp();
   const h = PAGE_HEADERS[route] || { title: route };
-  const openCount = data.kios.filter(k => k.s === 'buka').length;
+  const openCount = data.kios.filter(kiosSedangBuka).length;
 
   return (
     <header id="hd">

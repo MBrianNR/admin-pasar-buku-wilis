@@ -1,6 +1,7 @@
 // Fungsi kecil yang dipakai di banyak tempat
 
-import { KiosItem, KiosStatus } from '@/types';
+import { KiosItem } from '@/types';
+import { statusTampil, StatusTampil } from './statusKios';
 
 // "Kios Wilis Antik 80" -> "WA"
 export const initials = (name: string): string =>
@@ -31,11 +32,11 @@ const quote = (s: unknown): string => '"' + String(s ?? '').replace(/"/g, '""') 
 
 export const kiosToCsv = (
   list: KiosItem[],
-  statusLabel: (status: KiosStatus) => string
+  statusLabel: (status: StatusTampil) => string
 ): string =>
   ['ID,Nama,Pemilik,WhatsApp,Spesialisasi,Status']
     .concat(
-      list.map(k => [k.id, k.n, k.o, k.wa, k.sp.join('; '), statusLabel(k.s)].map(quote).join(','))
+      list.map(k => [k.id, k.n, k.o, k.wa, k.sp.join('; '), statusLabel(statusTampil(k))].map(quote).join(','))
     )
     .join('\n');
 

@@ -197,9 +197,9 @@ export const KiosModel = {
     async summary(): Promise<{ total: number; buka: number; pending: number; tutup: number }> {
         const [rows] = await db.query<RowDataPacket[]>(
             `SELECT COUNT(*) AS total,
-                    COALESCE(SUM(status = 'buka'), 0) AS buka,
+                    COALESCE(SUM(status <> 'pending' AND status_operasional = 'buka'), 0) AS buka,
                     COALESCE(SUM(status = 'pending'), 0) AS pending,
-                    COALESCE(SUM(status = 'tutup'), 0) AS tutup
+                    COALESCE(SUM(status <> 'pending' AND status_operasional <> 'buka'), 0) AS tutup
              FROM kios`
         );
         const r = rows[0];
@@ -299,10 +299,12 @@ export const KiosModel = {
     async update(currentId: string, data: KiosInput): Promise<void> {
         await withTransaction(async conn => {
             await conn.query(
-                `UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?, status = ?,
-                 status_operasional = CASE WHEN ? = 'tutup' THEN 'tutup_sementara' WHEN ? = 'buka' THEN 'buka' ELSE status_operasional END
+                `UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?,
+                 status_operasional = CASE WHEN status = ? THEN status_operasional
+                     WHEN ? = 'tutup' THEN 'tutup_sementara' WHEN ? = 'buka' THEN 'buka' ELSE status_operasional END,
+                 status = ?
                  WHERE id = ?`,
-                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status, data.status, data.status, currentId]
+                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status, data.status, data.status, data.status, currentId]
             );
             await setSpecializations(conn, data.id, data.spesialisasi);
         });

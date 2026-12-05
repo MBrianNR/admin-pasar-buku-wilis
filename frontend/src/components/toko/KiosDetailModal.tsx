@@ -3,6 +3,7 @@
 import React from 'react';
 import { useApp } from '@/hooks/useApp';
 import { STATUS } from '@/lib/data';
+import { statusTampil } from '@/lib/statusKios';
 import { InfoModal } from '@/components/common/modals/InfoModal';
 
 export interface KiosDetailModalProps {
@@ -63,7 +64,7 @@ export function KiosDetailModal({ id, onClose }: KiosDetailModalProps) {
         Status
       </p>
       <p>
-        {STATUS[k.s]?.[1] || k.s} · {k.k.toLocaleString('id-ID')} judul · terdaftar {k.t}
+        {STATUS[statusTampil(k)]?.[1] || k.s} · {k.k.toLocaleString('id-ID')} judul · terdaftar {k.t}
       </p>
     </InfoModal>
   );

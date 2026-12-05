@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AppContext, AppContextValue, ModalState } from '@/context/AppContext';
 import { ROUTES, STATUS, loadState, saveState, seed } from '@/lib/data';
 import { kiosToCsv, nowLabel } from '@/lib/utils';
+import { statusTampil } from '@/lib/statusKios';
 import { clearSession, getToken, isTokenExpired } from '@/lib/auth';
 import Sidebar from '@/components/common/Sidebar';
 import Header from '@/components/common/Header';
@@ -204,7 +205,8 @@ export default function AppProvider({ children }: AppProviderProps) {
     const q = query.toLowerCase();
     return data.kios.filter(
       k =>
-        (filter === 'all' || k.s === filter) &&
+        (filter === 'all' || statusTampil(k) === filter ||
+          (filter === 'tutup' && statusTampil(k) === 'tutup_sementara')) &&
         (block === 'all' || k.id[0] === block) &&
         (!q || (k.n + k.o + k.id + k.wa).toLowerCase().includes(q))
     );

@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useApp } from './useApp';
 import { KiosItem } from '@/types';
+import { kiosSedangBuka, statusTampil } from '@/lib/statusKios';
 
 export interface UseKiosReturn {
   kiosList: KiosItem[];
@@ -47,9 +48,9 @@ export function useKios(): UseKiosReturn {
   } = useApp();
 
   const total = data.kios.length;
-  const activeCount = useMemo(() => data.kios.filter(k => k.s === 'buka').length, [data.kios]);
+  const activeCount = useMemo(() => data.kios.filter(kiosSedangBuka).length, [data.kios]);
   const pendingCount = useMemo(() => data.kios.filter(k => k.s === 'pending').length, [data.kios]);
-  const tutupCount = useMemo(() => data.kios.filter(k => k.s === 'tutup').length, [data.kios]);
+  const tutupCount = useMemo(() => data.kios.filter(k => ['tutup', 'tutup_sementara'].includes(statusTampil(k))).length, [data.kios]);
 
   return {
     kiosList: data.kios,

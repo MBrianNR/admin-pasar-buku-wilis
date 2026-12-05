@@ -3,6 +3,7 @@
 import React from 'react';
 import { useApp } from '@/hooks/useApp';
 import { STATUS } from '@/lib/data';
+import { statusTampil } from '@/lib/statusKios';
 import { initials } from '@/lib/utils';
 import DataTable, { ColumnDefinition } from '@/components/common/DataTable';
 import { KiosItem } from '@/types';
@@ -52,7 +53,7 @@ export default function KiosTable({ items, per }: KiosTableProps) {
             ))}
           </td>
           <td>
-            <span className={`pill ${STATUS[k.s]?.[0] || 'ok'}`}>{STATUS[k.s]?.[1] || k.s}</span>
+            <span className={`pill ${STATUS[statusTampil(k)]?.[0] || 'ok'}`}>{STATUS[statusTampil(k)]?.[1] || k.s}</span>
           </td>
           <td className="r">
             {k.s === 'pending' && (

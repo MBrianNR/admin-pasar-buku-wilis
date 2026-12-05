@@ -28,6 +28,8 @@ export default function Denah() {
 
   const currentKios = allKios.find(x => x.id === sel);
 
+  const terdaftarCount = kiosInView.filter(k => k.s !== 'pending').length;
+
   return (
     <>
       <section className="stats">
@@ -35,7 +37,7 @@ export default function Denah() {
         <Stat label="Kios Aktif / Terbuka" value={`${openCount} Kios`} />
         <Stat
           label="Status Operasional"
-          value={`${kiosInView.length ? Math.round((openCount / kiosInView.length) * 100) : 0}% Buka`}
+          value={`${terdaftarCount ? Math.round((openCount / terdaftarCount) * 100) : 0}% Buka`}
         />
         <Stat label="Kosong / Tersedia" value={`${emptyCount} Kios`} />
       </section>

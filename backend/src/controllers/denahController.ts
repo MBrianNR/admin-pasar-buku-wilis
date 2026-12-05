@@ -24,7 +24,8 @@ export const getDenah = async (req: Request, res: Response): Promise<void> => {
             return { id, terisi: Boolean(k), kios: k ? { ...k, link_whatsapp: waLink(k.whatsapp) } : null };
         });
 
-        const aktif = kiosList.filter(k => k.status === 'buka').length;
+        const aktif = kiosList.filter(k => k.status !== 'pending' && k.status_operasional === 'buka').length;
+        const terdaftar = kiosList.filter(k => k.status !== 'pending').length;
 
         res.status(200).json({
             success: true,
@@ -37,7 +38,7 @@ export const getDenah = async (req: Request, res: Response): Promise<void> => {
                     kapasitas: ids.length,
                     terisi: kiosList.length,
                     aktif,
-                    persen_buka: kiosList.length ? Math.round((aktif / kiosList.length) * 100) : 0,
+                    persen_buka: terdaftar ? Math.round((aktif / terdaftar) * 100) : 0,
                     kosong: ids.length - kiosList.length
                 },
                 diperbarui_pada: pengaturan?.denah_diperbarui_at ?? null

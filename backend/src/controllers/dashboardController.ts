@@ -29,7 +29,7 @@ export const getDashboard = async (req: Request, res: Response): Promise<void> =
                     aktif: kios.buka,
                     pending: kios.pending,
                     tutup: kios.tutup,
-                    persen_beroperasi: kios.total ? Math.round((kios.buka / kios.total) * 100) : 0
+                    persen_beroperasi: kios.total - kios.pending ? Math.round((kios.buka / (kios.total - kios.pending)) * 100) : 0
                 },
                 katalog: { total_judul: buku.total_judul },
                 forum: { perlu_moderasi: forum.menunggu + forum.dilaporkan }
