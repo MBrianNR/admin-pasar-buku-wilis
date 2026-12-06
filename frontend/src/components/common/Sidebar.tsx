@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useApp } from '@/hooks/useApp';
 import { MENU } from '@/lib/data';
 import Icon from '@/components/common/Icon';
@@ -12,9 +13,14 @@ export default function Sidebar() {
   return (
     <aside id="sb">
       <div className="brand">
-        <i>
-          <Icon name="book" size={22} />
-        </i>
+        <Image
+          className="brand-logo"
+          src="/logo-pasar-buku-wilis.png"
+          alt="Logo Pasar Buku Wilis"
+          width={48}
+          height={48}
+          priority
+        />
         <div>
           <b>Pasar Buku Wilis</b>
           <small>Admin Portal Malang</small>
