@@ -67,6 +67,7 @@ export interface KiosDenah {
     jumlah_judul: number;
     spesialisasi: string[];
     foto_toko_url: string | null;
+    jam_operasional: string | null;
 }
 
 interface KiosRow extends RowDataPacket {
@@ -223,7 +224,7 @@ export const KiosModel = {
                     CASE WHEN k.status = 'pending' THEN 'Pengajuan diproses' ELSE k.nama END AS nama,
                     CASE WHEN k.status = 'pending' THEN 'Menunggu verifikasi' ELSE k.pemilik END AS pemilik,
                     k.status, k.status_operasional,
-                    k.foto_toko_url,
+                    k.foto_toko_url, k.jam_operasional,
                     (SELECT COUNT(*) FROM buku b WHERE b.kios_id = k.id) AS jumlah_judul,
                     GROUP_CONCAT(s.nama ORDER BY s.id SEPARATOR '|') AS spesialisasi
              FROM kios k
@@ -241,6 +242,7 @@ export const KiosModel = {
             jumlah_judul: Number(row.jumlah_judul ?? 0),
             spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
             foto_toko_url: typeof row.foto_toko_url === 'string' ? row.foto_toko_url : null,
+            jam_operasional: typeof row.jam_operasional === 'string' ? row.jam_operasional : null,
         }));
     },
 
