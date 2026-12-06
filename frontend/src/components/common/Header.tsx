@@ -10,6 +10,8 @@ export default function Header() {
   const { route, data, query, changeQuery, searchRef, headerActions, openBell } = useApp();
   const h = PAGE_HEADERS[route] || { title: route };
   const openCount = data.kios.filter(kiosSedangBuka).length;
+  const pendingKios = data.kios.filter(kios => kios.s === 'pending').length;
+  const hasNotifications = pendingKios > 0 || data.post.length > 0;
 
   return (
     <header id="hd">
@@ -40,6 +42,7 @@ export default function Header() {
 
       <span className="bell" onClick={openBell} style={{ cursor: 'pointer' }}>
         <Icon name="bell" />
+        {hasNotifications && <span className="bell-dot" aria-label="Ada notifikasi baru" />}
       </span>
     </header>
   );

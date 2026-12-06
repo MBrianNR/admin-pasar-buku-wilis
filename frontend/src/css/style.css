@@ -195,8 +195,7 @@ a {
   color: #475569;
 }
 
-.bell:after {
-  content: "";
+.bell-dot {
   position: absolute;
   top: -2px;
   right: -2px;
