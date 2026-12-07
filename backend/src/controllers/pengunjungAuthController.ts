@@ -7,6 +7,7 @@ import { KiosModel } from '../models/kiosModel.js';
 import type { KiosInput, KiosProfileUpdate } from '../models/kiosModel.js';
 import { isDuplicateError, serverError } from '../utils/helpers.js';
 import { parseJamOperasional } from '../utils/jamOperasional.js';
+import { SPECIALIZATIONS } from '../utils/constants.js';
 import { GoogleAuthError, verifyGoogleToken } from '../utils/googleAuth.js';
 
 const buatToken = (id: number): string => jwt.sign(
@@ -174,6 +175,18 @@ export const perbaruiProfilTokoPengunjung = async (req: Request, res: Response):
     const status = body?.status_operasional;
     const tahunInput = body?.tahun_berdiri;
     const tahun = tahunInput == null || tahunInput === '' ? null : Number(tahunInput);
+    const spesialisasiInput = body?.spesialisasi;
+    let spesialisasi: string[] | undefined;
+
+    if (spesialisasiInput !== undefined) {
+        const known: readonly string[] = SPECIALIZATIONS;
+        if (!Array.isArray(spesialisasiInput) || spesialisasiInput.length < 1 ||
+            spesialisasiInput.some(item => typeof item !== 'string' || !known.includes(item))) {
+            res.status(400).json({ success: false, message: 'Pilih minimal satu kategori buku yang tersedia.' });
+            return;
+        }
+        spesialisasi = [...new Set(spesialisasiInput as string[])];
+    }
 
     if (!nama || nama.length > 100 || !pemilik || pemilik.length > 100 ||
         !whatsapp || whatsapp.length > 20 || jam.length > 120 ||
@@ -194,6 +207,7 @@ export const perbaruiProfilTokoPengunjung = async (req: Request, res: Response):
         status_operasional: status as KiosProfileUpdate['status_operasional'],
         tahun_berdiri: tahun,
         jam_operasional: jam,
+        spesialisasi,
     };
     try {
         const userId = Number(res.locals.pengunjungId);

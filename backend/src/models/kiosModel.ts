@@ -56,6 +56,7 @@ export interface KiosProfileUpdate {
     status_operasional: StatusOperasionalToko;
     tahun_berdiri: number | null;
     jam_operasional: string;
+    spesialisasi?: string[];
 }
 
 export interface KiosFilter {
@@ -271,14 +272,25 @@ export const KiosModel = {
     },
 
     async updateProfileByUser(userId: number, profile: KiosProfileUpdate): Promise<void> {
-        await db.query(
-            `UPDATE kios
-             SET nama = ?, pemilik = ?, whatsapp = ?, status_operasional = ?,
-                 tahun_berdiri = ?, jam_operasional = ?
-             WHERE pengguna_id = ? AND status <> 'pending'`,
-            [profile.nama, profile.pemilik, profile.whatsapp, profile.status_operasional,
-                profile.tahun_berdiri, profile.jam_operasional, userId]
-        );
+        await withTransaction(async conn => {
+            const [rows] = await conn.query<RowDataPacket[]>(
+                "SELECT id FROM kios WHERE pengguna_id = ? AND status <> 'pending' LIMIT 1 FOR UPDATE",
+                [userId]
+            );
+            if (!rows.length) return;
+            const kiosId = String(rows[0].id);
+            await conn.query(
+                `UPDATE kios
+                 SET nama = ?, pemilik = ?, whatsapp = ?, status_operasional = ?,
+                     tahun_berdiri = ?, jam_operasional = ?
+                 WHERE pengguna_id = ? AND status <> 'pending'`,
+                [profile.nama, profile.pemilik, profile.whatsapp, profile.status_operasional,
+                    profile.tahun_berdiri, profile.jam_operasional, userId]
+            );
+            if (profile.spesialisasi !== undefined) {
+                await setSpecializations(conn, kiosId, profile.spesialisasi);
+            }
+        });
     },
 
     async submitApplication(data: KiosInput, userId: number): Promise<void> {
