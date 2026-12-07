@@ -3,12 +3,12 @@
 export const SPECIALIZATIONS = [
     'Buku Pelajaran',
     'Novel & Sastra',
-    'Buku Langka & Antik',
-    'Agama & Kitab',
+    'Buku Kuliah & Referensi Akademik',
+    'Kamus & Bahasa',
     'Komik',
-    'Kuliah',
-    'Kamus',
-    'Majalah'
+    'Agama & Kitab',
+    'Majalah',
+    'Buku Langka & Antik'
 ] as const;
 
 export const STATUS_KIOS = ['buka', 'pending', 'tutup'] as const;

@@ -189,8 +189,8 @@ INSERT INTO spesialisasi (id, nama) VALUES
 (3, 'Buku Langka & Antik'),
 (4, 'Agama & Kitab'),
 (5, 'Komik'),
-(6, 'Kuliah'),
-(7, 'Kamus'),
+(6, 'Buku Kuliah & Referensi Akademik'),
+(7, 'Kamus & Bahasa'),
 (8, 'Majalah');
 
 -- Kios dan buku dibuat dari alur aplikasi atau dashboard, tanpa data contoh.

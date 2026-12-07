@@ -25,10 +25,10 @@ export interface BukuItem {
 export const BUKU_CATEGORIES: string[] = [
   'Buku Pelajaran',
   'Novel & Sastra',
-  'Buku Langka & Antik',
-  'Agama & Kitab',
+  'Buku Kuliah & Referensi Akademik',
+  'Kamus & Bahasa',
   'Komik',
-  'Kuliah',
-  'Kamus',
-  'Majalah'
+  'Agama & Kitab',
+  'Majalah',
+  'Buku Langka & Antik'
 ];
