@@ -30,6 +30,16 @@ export default function DenahDetailSide({
         : 'Buka Sekarang';
   const kelasStatus = kios?.s === 'pending' ? 'wn' : statusOperasional === 'buka' ? 'ok' : 'bd';
 
+  if (!slotId) {
+    return (
+      <aside className="card dt">
+        <small style={{ color: 'var(--mut)' }}>
+          Pilih petak kios pada denah untuk melihat informasi tokonya.
+        </small>
+      </aside>
+    );
+  }
+
   if (kios) {
     return (
       <aside className="card dt">

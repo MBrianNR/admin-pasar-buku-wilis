@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import { useDenah } from '@/hooks/useDenah';
 import Stat from '@/components/common/Stat';
 import DenahGrid from '@/components/denah/DenahGrid';
@@ -8,8 +8,7 @@ import DenahDetailSide from '@/components/denah/DenahDetailSide';
 
 export default function Denah() {
   const {
-    selected,
-    setSel,
+    setSel: setGlobalSelection,
     ids,
     kiosInView,
     openCount,
@@ -19,14 +18,9 @@ export default function Denah() {
     openKiosForm,
     openProfileCatalog
   } = useDenah();
+  const [sel, setSel] = useState('');
 
-  // Pastikan nomor kios terpilih ada pada denah terbaru.
-  const sel = ids.includes(selected) ? selected : ids[0];
-  useEffect(() => {
-    if (sel !== selected) setSel(sel);
-  }, [sel, selected, setSel]);
-
-  const currentKios = allKios.find(x => x.id === sel);
+  const currentKios = sel ? allKios.find(x => x.id === sel) : undefined;
 
   const terdaftarCount = kiosInView.filter(k => k.s !== 'pending').length;
 
@@ -47,7 +41,10 @@ export default function Denah() {
           ids={ids}
           allKios={allKios}
           selectedSlot={sel}
-          onSelectSlot={setSel}
+          onSelectSlot={slot => {
+            setSel(slot);
+            setGlobalSelection(slot);
+          }}
           lastUpdate={lastUpdate}
           kiosInView={kiosInView}
           emptyCount={emptyCount}

@@ -52,8 +52,12 @@ export default function DenahGrid({
   useEffect(() => {
     const node = viewport.current;
     if (!node) return;
-    setScale(Math.min(1, node.clientWidth / 2720, node.clientHeight / 448));
-    setOffset({ x: 0, y: 18 });
+    const initialScale = 0.55;
+    setScale(initialScale);
+    setOffset({
+      x: node.clientWidth / 2 - 1360 * initialScale,
+      y: node.clientHeight / 2 - 224 * initialScale,
+    });
   }, []);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -176,23 +180,28 @@ export default function DenahGrid({
         }}
       >
         <div className="denah-canvas" style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}>
+          <div
+            className="denah-floor-line"
+            style={{ left: 100, top: 380, width: 2500, height: 22 }}
+          >
+            Garis Putus Lantai
+          </div>
+          <div
+            className="map-facility highlight"
+            style={{ left: 100, top: 60, width: 78, height: 118, whiteSpace: 'pre-line' }}
+          >
+            Musholla{'\n'}Al-Ikhlas
+          </div>
+          <div className="map-facility highlight" style={{ left: 180, top: 60, width: 60, height: 40 }}>Wudhu</div>
           <div className="map-facility" style={{ left: 240, top: 60, width: 60, height: 40 }}>Toilet</div>
           <div className="map-facility" style={{ left: 300, top: 60, width: 60, height: 40 }}>Toilet</div>
-          <svg
-            aria-label="Musholla"
-            role="img"
-            style={{ position: 'absolute', left: 100, top: 60, width: 140, height: 120, overflow: 'visible', pointerEvents: 'none' }}
-            viewBox="0 0 140 120"
-          >
-            <path d="M0 0 H140 V40 H80 V120 H0 Z" fill="#fff" stroke="var(--line)" strokeWidth="1" />
-            <text x="70" y="20" textAnchor="middle" dominantBaseline="middle" fill="var(--mut)" fontSize="10" fontWeight="700">Musholla</text>
-          </svg>
+          <div className="map-facility highlight" style={{ left: 2600, top: 380, width: 72, height: 62 }}>Kantor</div>
           {SPOTS.map(renderSlot)}
         </div>
       </div>
 
       <div className="leg">
-        <span><i className="denah-dot selected" /> Kios Terpilih ({selectedSlot})</span>
+        <span><i className="denah-dot selected" /> Kios Terpilih{selectedSlot ? ` (${selectedSlot})` : ''}</span>
         <span><i className="denah-dot open" /> Kios Buka</span>
         <span><i className="denah-dot available" /> Stan Tersedia</span>
         <span><i className="denah-dot closed" /> Tutup / Tutup sementara</span>

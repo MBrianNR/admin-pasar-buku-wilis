@@ -669,6 +669,24 @@ th.r {
   font-weight: 700;
 }
 
+.map-facility.highlight {
+  border-color: #5eead4;
+  background: #e0f7f4;
+  color: #0f766e;
+}
+
+.denah-floor-line {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 1.4px dashed #38bdf8;
+  border-radius: 12px;
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .denah-dot {
   display: inline-block;
   width: 10px;
