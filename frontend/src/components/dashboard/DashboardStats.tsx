@@ -42,7 +42,7 @@ export default function DashboardStats({
       <Stat
         label="Diskusi & Request"
         value={postCount}
-        sub="Thread Baru"
+        sub="Total Thread"
         foot={`${postCount} postingan di forum`}
       />
     </section>

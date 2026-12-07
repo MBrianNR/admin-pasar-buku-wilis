@@ -32,7 +32,10 @@ export const getDashboard = async (req: Request, res: Response): Promise<void> =
                     persen_beroperasi: kios.total - kios.pending ? Math.round((kios.buka / (kios.total - kios.pending)) * 100) : 0
                 },
                 katalog: { total_judul: buku.total_judul },
-                forum: { perlu_moderasi: forum.menunggu + forum.dilaporkan }
+                forum: {
+                    perlu_moderasi: forum.menunggu + forum.dilaporkan,
+                    total_postingan: forum.total_postingan
+                }
             }
         });
     } catch (error) {

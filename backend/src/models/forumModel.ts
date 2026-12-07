@@ -37,18 +37,25 @@ export const ForumModel = {
         return rows;
     },
 
-    async summary(): Promise<{ menunggu: number; dilaporkan: number; sudah_dimoderasi: number }> {
+    async summary(): Promise<{
+        menunggu: number;
+        dilaporkan: number;
+        sudah_dimoderasi: number;
+        total_postingan: number;
+    }> {
         const [rows] = await db.query<RowDataPacket[]>(
             `SELECT COALESCE(SUM(status = 'pending'), 0) AS menunggu,
                     COALESCE(SUM(status = 'laporan'), 0) AS dilaporkan,
-                    COALESCE(SUM(status IN ('disetujui', 'dipertahankan', 'dihapus')), 0) AS sudah_dimoderasi
+                    COALESCE(SUM(status IN ('disetujui', 'dipertahankan', 'dihapus')), 0) AS sudah_dimoderasi,
+                    COALESCE(SUM(status IN ('pending', 'laporan', 'disetujui', 'dipertahankan')), 0) AS total_postingan
              FROM forum_post`
         );
         const r = rows[0];
         return {
             menunggu: Number(r.menunggu),
             dilaporkan: Number(r.dilaporkan),
-            sudah_dimoderasi: Number(r.sudah_dimoderasi)
+            sudah_dimoderasi: Number(r.sudah_dimoderasi),
+            total_postingan: Number(r.total_postingan)
         };
     },
 

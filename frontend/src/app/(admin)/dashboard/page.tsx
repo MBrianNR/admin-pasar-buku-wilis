@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '@/hooks/useApp';
 import { BLOCK_FILTERS } from '@/lib/data';
 import { kiosSedangBuka } from '@/lib/statusKios';
@@ -8,9 +8,48 @@ import DashboardHero from '@/components/dashboard/DashboardHero';
 import DashboardStats from '@/components/dashboard/DashboardStats';
 import DashboardTabs from '@/components/dashboard/DashboardTabs';
 import KiosTable from '@/components/toko/KiosTable';
+import { dashboardService } from '@/services/dashboardService';
 
 export default function Dashboard() {
   const { data, filteredKios, block, changeBlock, openExport, goTo } = useApp();
+  const [forumPostCount, setForumPostCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    let loading = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const refreshForumCount = async () => {
+      if (loading) return;
+      if (document.visibilityState === 'visible') {
+        loading = true;
+        try {
+          const summary = await dashboardService.getSummary();
+          if (active) setForumPostCount(summary.forum?.total_postingan ?? 0);
+        } catch (error) {
+          console.warn('[Dashboard] Gagal memuat jumlah postingan forum.', error);
+        } finally {
+          loading = false;
+        }
+      }
+      if (active) timer = setTimeout(refreshForumCount, 5000);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        if (timer) clearTimeout(timer);
+        void refreshForumCount();
+      }
+    };
+
+    void refreshForumCount();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, []);
 
   const pending = data.kios.filter(k => k.s === 'pending').length;
   const total = data.kios.length - pending; // kios terdaftar (sudah diverifikasi)
@@ -33,7 +72,7 @@ export default function Dashboard() {
         total={total}
         percent={percent}
         bukuCount={data.buku.length}
-        postCount={data.post.length}
+        postCount={forumPostCount}
       />
 
       <DashboardTabs

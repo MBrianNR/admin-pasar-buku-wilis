@@ -1,11 +1,23 @@
 import { apiRequest } from './api';
 
 export interface DashboardSummary {
-  kiosAktif?: number;
-  katalogTotal?: number;
-  verifikasiPending?: number;
-  lorongAktif?: number;
-  [key: string]: any;
+  hero?: {
+    nama_website?: string;
+    headline?: string;
+    deskripsi?: string;
+  };
+  kios?: {
+    total?: number;
+    aktif?: number;
+    pending?: number;
+    tutup?: number;
+    persen_beroperasi?: number;
+  };
+  katalog?: { total_judul?: number };
+  forum?: {
+    perlu_moderasi?: number;
+    total_postingan?: number;
+  };
 }
 
 export const dashboardService = {
