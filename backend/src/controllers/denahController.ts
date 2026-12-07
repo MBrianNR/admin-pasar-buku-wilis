@@ -24,7 +24,7 @@ export const getDenah = async (req: Request, res: Response): Promise<void> => {
             return { id, terisi: Boolean(k), kios: k ? { ...k, link_whatsapp: waLink(k.whatsapp) } : null };
         });
 
-        const aktif = kiosList.filter(k => k.status !== 'pending' && k.status_operasional === 'buka').length;
+        const aktif = kiosList.filter(k => k.status !== 'pending' && k.buka_sekarang).length;
         const terdaftar = kiosList.filter(k => k.status !== 'pending').length;
 
         res.status(200).json({

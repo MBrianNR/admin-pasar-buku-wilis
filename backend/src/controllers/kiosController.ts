@@ -131,6 +131,7 @@ export const updateKios = async (req: Request, res: Response): Promise<void> => 
             spesialisasi: existing.spesialisasi,
             status: existing.status,
             status_operasional: existing.status_operasional,
+            jam_operasional: existing.jam_operasional,
             ...req.body
         };
 

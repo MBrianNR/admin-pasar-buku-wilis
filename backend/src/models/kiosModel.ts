@@ -1,6 +1,7 @@
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 import db, { withTransaction } from '../config/db.js';
 import { escapeLike } from '../utils/helpers.js';
+import { hitungInfoJam, type StatusEfektif } from '../utils/jamOperasional.js';
 
 export type StatusKios = 'buka' | 'pending' | 'tutup';
 export type StatusOperasionalToko = 'buka' | 'tutup_sementara' | 'tutup';
@@ -19,6 +20,11 @@ export interface Kios {
     pengguna_id: number | null;
     tahun_berdiri: number | null;
     jam_operasional: string | null;
+    // Hasil olahan jam_operasional + status_operasional (WIB, dihitung saat request)
+    jam_buka: string | null;
+    jam_tutup: string | null;
+    buka_sekarang: boolean;
+    status_efektif: StatusEfektif;
     foto_toko_url: string | null;
     foto_toko_file_key: string | null;
     dokumen_identitas_url: string | null;
@@ -68,6 +74,10 @@ export interface KiosDenah {
     spesialisasi: string[];
     foto_toko_url: string | null;
     jam_operasional: string | null;
+    jam_buka: string | null;
+    jam_tutup: string | null;
+    buka_sekarang: boolean;
+    status_efektif: StatusEfektif;
 }
 
 interface KiosRow extends RowDataPacket {
@@ -103,6 +113,9 @@ const SELECT_KIOS = `
     LEFT JOIN kios_spesialisasi ks ON ks.kios_id = k.id
     LEFT JOIN spesialisasi s ON s.id = ks.spesialisasi_id`;
 
+const statusManual = (status: StatusKios, operasional?: StatusOperasionalToko): StatusOperasionalToko =>
+    operasional ?? (status === 'tutup' ? 'tutup_sementara' : 'buka');
+
 const toKios = (r: KiosRow): Kios => ({
     id: r.id,
     nama: r.nama,
@@ -111,12 +124,13 @@ const toKios = (r: KiosRow): Kios => ({
     email: r.email,
     spesialisasi: r.spesialisasi ? r.spesialisasi.split('|') : [],
     status: r.status,
-    status_operasional: r.status_operasional ?? (r.status === 'tutup' ? 'tutup_sementara' : 'buka'),
+    status_operasional: statusManual(r.status, r.status_operasional),
     jumlah_judul: Number(r.jumlah_judul),
     tanggal_daftar: r.tanggal_daftar,
     pengguna_id: r.pengguna_id == null ? null : Number(r.pengguna_id),
     tahun_berdiri: r.tahun_berdiri == null ? null : Number(r.tahun_berdiri),
     jam_operasional: r.jam_operasional || null,
+    ...hitungInfoJam(statusManual(r.status, r.status_operasional), r.jam_operasional),
     foto_toko_url: r.foto_toko_url || null,
     foto_toko_file_key: r.foto_toko_file_key || null,
     dokumen_identitas_url: r.dokumen_identitas_url || null,
@@ -197,15 +211,15 @@ export const KiosModel = {
 
     // Angka global (tidak terpengaruh filter) untuk kartu statistik Dashboard & halaman Toko
     async summary(): Promise<{ total: number; buka: number; pending: number; tutup: number }> {
-        const [rows] = await db.query<RowDataPacket[]>(
-            `SELECT COUNT(*) AS total,
-                    COALESCE(SUM(status <> 'pending' AND status_operasional = 'buka'), 0) AS buka,
-                    COALESCE(SUM(status = 'pending'), 0) AS pending,
-                    COALESCE(SUM(status <> 'pending' AND status_operasional <> 'buka'), 0) AS tutup
-             FROM kios`
-        );
-        const r = rows[0];
-        return { total: Number(r.total), buka: Number(r.buka), pending: Number(r.pending), tutup: Number(r.tutup) };
+        // Dihitung di sini (bukan di SQL) karena "buka" ikut jam buka/tutup kios saat ini (WIB)
+        const rows = await queryKiosRows<RowDataPacket[]>('SELECT status, status_operasional, jam_operasional FROM kios');
+        let buka = 0, pending = 0, tutup = 0;
+        for (const r of rows) {
+            if (r.status === 'pending') { pending++; continue; }
+            const info = hitungInfoJam(statusManual(r.status, r.status_operasional), r.jam_operasional);
+            if (info.buka_sekarang) buka++; else tutup++;
+        }
+        return { total: rows.length, buka, pending, tutup };
     },
 
     async findById(id: string): Promise<Kios | null> {
@@ -237,12 +251,15 @@ export const KiosModel = {
             nama: String(row.nama),
             pemilik: String(row.pemilik),
             status: row.status as StatusKios,
-            status_operasional: row.status_operasional as StatusOperasionalToko | undefined ??
-                (row.status === 'tutup' ? 'tutup_sementara' : 'buka'),
+            status_operasional: statusManual(row.status as StatusKios, row.status_operasional as StatusOperasionalToko | undefined),
             jumlah_judul: Number(row.jumlah_judul ?? 0),
             spesialisasi: typeof row.spesialisasi === 'string' ? row.spesialisasi.split('|') : [],
             foto_toko_url: typeof row.foto_toko_url === 'string' ? row.foto_toko_url : null,
             jam_operasional: typeof row.jam_operasional === 'string' ? row.jam_operasional : null,
+            ...hitungInfoJam(
+                statusManual(row.status as StatusKios, row.status_operasional as StatusOperasionalToko | undefined),
+                typeof row.jam_operasional === 'string' ? row.jam_operasional : null
+            ),
         }));
     },
 
@@ -303,9 +320,10 @@ export const KiosModel = {
         await withTransaction(async conn => {
             await conn.query(
                 `UPDATE kios SET id = ?, nama = ?, pemilik = ?, whatsapp = ?, email = ?,
-                 status_operasional = ?, status = ?
+                 status_operasional = ?, status = ?, jam_operasional = ?
                  WHERE id = ?`,
-                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status_operasional ?? 'buka', data.status, currentId]
+                [data.id, data.nama, data.pemilik, data.whatsapp, data.email, data.status_operasional ?? 'buka', data.status,
+                    data.jam_operasional ?? null, currentId]
             );
             await setSpecializations(conn, data.id, data.spesialisasi);
         });

@@ -6,6 +6,7 @@ import { PengunjungModel } from '../models/pengunjungModel.js';
 import { KiosModel } from '../models/kiosModel.js';
 import type { KiosInput, KiosProfileUpdate } from '../models/kiosModel.js';
 import { isDuplicateError, serverError } from '../utils/helpers.js';
+import { parseJamOperasional } from '../utils/jamOperasional.js';
 import { GoogleAuthError, verifyGoogleToken } from '../utils/googleAuth.js';
 
 const buatToken = (id: number): string => jwt.sign(
@@ -179,6 +180,10 @@ export const perbaruiProfilTokoPengunjung = async (req: Request, res: Response):
         (tahun !== null && (!Number.isInteger(tahun) || tahun < 1800 || tahun > new Date().getFullYear())) ||
         typeof status !== 'string' || !['buka', 'tutup_sementara', 'tutup'].includes(status)) {
         res.status(400).json({ success: false, message: 'Data profil toko tidak valid. Periksa kembali informasi yang diisi.' });
+        return;
+    }
+    if (jam && !parseJamOperasional(jam)) {
+        res.status(400).json({ success: false, message: 'Format jam buka tidak valid. Tulis jam buka dan tutup, contoh: 08.30 - 17.00 WIB.' });
         return;
     }
 

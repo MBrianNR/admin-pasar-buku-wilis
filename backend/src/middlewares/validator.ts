@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { FORUM_STATUS, SPECIALIZATIONS, STATUS_KIOS } from '../utils/constants.js';
 import { isEmail, normalizeKiosId } from '../utils/helpers.js';
+import { parseJamOperasional } from '../utils/jamOperasional.js';
 
 // Gagal Cepat (Fail Fast): hentikan di sini dan balas 400, controller tidak pernah dijalankan
 const fail = (res: Response, message: string): void => {
@@ -155,6 +156,16 @@ const checkKios = (req: Request, res: Response, next: NextFunction, partial: boo
             return;
         }
         clean.status_operasional = b.status_operasional;
+    }
+
+    // Jam buka & tutup kios (opsional, kosong = dihapus). Contoh: "08.30 - 17.00 WIB"
+    if (has(b, 'jam_operasional')) {
+        const jam = typeof b.jam_operasional === 'string' ? b.jam_operasional.trim() : null;
+        if (jam === null || jam.length > 120 || (jam !== '' && !parseJamOperasional(jam))) {
+            fail(res, 'Format jam buka tidak valid. Tulis jam buka dan tutup, contoh: 08.30 - 17.00 WIB.');
+            return;
+        }
+        clean.jam_operasional = jam === '' ? null : jam;
     }
 
     if (partial && Object.keys(clean).length === 0) {

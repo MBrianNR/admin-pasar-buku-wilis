@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { SPECIALIZATIONS } from '../utils/constants.js';
 import { normalizeKiosId } from '../utils/helpers.js';
+import { parseJamOperasional } from '../utils/jamOperasional.js';
 
 const gagal = (res: Response, message: string): void => {
     res.status(400).json({ success: false, message });
@@ -104,6 +105,9 @@ export const validatePengajuanToko = (req: Request, res: Response, next: NextFun
     }
     if (typeof jam !== 'string' || !jam.trim() || jam.trim().length > 120) {
         gagal(res, 'Rencana jam operasional wajib diisi, maksimal 120 karakter.'); return;
+    }
+    if (!parseJamOperasional(jam)) {
+        gagal(res, 'Format jam buka tidak valid. Tulis jam buka dan tutup, contoh: 08.30 - 17.00 WIB.'); return;
     }
     const known: readonly string[] = SPECIALIZATIONS;
     if (!Array.isArray(spesialisasi) || spesialisasi.length < 1 || spesialisasi.some(s => typeof s !== 'string' || !known.includes(s))) {
